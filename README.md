@@ -1,63 +1,106 @@
 # jsosc
 
-A single-channel JavaScript oscilloscope for undergraduate neurophysiology
-experiments. The v0.1 demo runs a 100 Hz sample clock and displays a sine wave
-with a 4 s period, 20 mV amplitude, and −60 mV offset.
+Reusable JavaScript oscilloscope and control panel for undergraduate
+neurophysiology experiments. The demo uses two independent scopes, one
+control panel and a single 100 Hz simulation clock.
 
 ## Run locally
 
-Serve this folder with a static HTTP server. For example, with Python 3:
+Serve this folder over HTTP. For example, with Python 3:
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [the demo](http://127.0.0.1:8765/). The browser loads native ES modules
-over HTTP. No build step or package installation is required.
+Open [the demo](http://127.0.0.1:8765/). No build or package installation
+is required.
 
-The demo starts with 20 seconds of generated history. Press **Clear** to watch
-the trace fill from the left. Switch to a 2 s window to see the differences
-between Scroll, Sweep, and Overwrite quickly.
+## Try the two-channel demo
 
-Pause the trace, then hover, drag, or tap to measure. With the plot focused,
-use the arrow keys to step through recorded samples and Escape to dismiss
-the cursor. In Overwrite, the horizontal axis shows time within a pass.
-The cursor always reports the full experiment timestamp.
+Both signals have a 4 s period, 20 mV amplitude and −60 mV offset.
+Channel 2 leads Channel 1 by 90°, or one second. Pause the demo and
+find a peak on the blue trace. The green trace reaches its next peak
+one second later. Both peak at −40 mV.
 
-## Connect another experiment
+- Hover, tap or drag on either plot to compare both voltages at one time.
+  Focus a plot and use the arrow keys to step by one sample. Escape dismisses
+  both cursors.
+- **Speed** changes experiment time per wall-clock second. The sampling
+  interval stays at 0.01 s of experiment time. **Time window** changes the
+  duration shown on both plots. Vertical ranges are independent.
+- **Scroll** keeps recent history in view. **Sweep** starts a fresh pass at
+  the left edge. **Overwrite** replaces the previous pass progressively.
+  Its axis shows time within a pass, while the cursor shows experiment time.
+- The demo opens with 20 s of generated history. **Clear** discards both
+  traces while preserving the clock. **Reset** clears both and samples at
+  zero. Both actions preserve speed, display settings and pause state.
 
-Use the scope section in [index.html](index.html) and its [styles](style.css).
-Replace the demo entry point with your own module. The experiment owns
-the clock and calls `scope.append(seconds, value)` for every sample. For
-example, to display recorded current in a paused instrument:
+## Reuse the components
 
-```js
-import { createScope } from './scope.mjs';
+Import [scope.mjs](scope.mjs) and [controls.mjs](controls.mjs) to register
+the native custom elements. Each builds its own controls inside a shadow
+root and loads [instruments.css](instruments.css) relative to its module.
+The page controls placement and can set the CSS property `--plot-height`
+on each scope. The demo's [style.css](style.css) is optional.
 
-const scope = createScope(document.querySelector('.scope'), {
-  channel: {
-    id: 'current', name: 'Current', unit: 'nA', precision: 2,
-    ranges: [[-2, 2], [-5, 5]]
-  },
-  rate: 10000,               // maximum samples per second
-  windows: [0.01, 0.02],     // seconds
-  timeUnit: 'ms', timePrecision: 1
-}, transport);
+Here's a complete one-channel example. The experiment supplies one value
+per clock tick. It can also feed recorded samples directly to a scope.
 
-for (const { seconds, current } of recording) scope.append(seconds, current);
+```html
+<jsosc-controls></jsosc-controls>
+<jsosc-scope></jsosc-scope>
+<script type="module">
+  import './controls.mjs';
+  import './scope.mjs';
+  import { createClock } from './clock.mjs';
+
+  const panel = document.querySelector('jsosc-controls');
+  const scope = document.querySelector('jsosc-scope');
+  const settings = { rate: 100, windows: [2, 5, 10], initialWindow: 5 };
+  panel.configure(settings);
+  scope.configure({
+    ...settings, name: 'Current', unit: 'nA', precision: 2,
+    ranges: [[-2, 2], [-5, 5]], color: '#80b8ff'
+  });
+
+  const clock = createClock({
+    rate: settings.rate,
+    onTick(t) {
+      scope.addSample(t, Math.sin(Math.PI * t));
+      panel.time = t;
+    }
+  });
+
+  panel.addEventListener('viewchange', e => scope.setView(e.detail));
+  panel.addEventListener('speedchange', e => { clock.speed = e.detail; });
+  panel.addEventListener('command', ({ detail }) => {
+    if (detail === 'toggle') {
+      if (clock.running) clock.pause();
+      else clock.resume();
+      panel.running = clock.running;
+    } else if (detail === 'clear' || detail === 'reset') {
+      scope.clear();
+      if (detail === 'reset') clock.reset();
+    }
+  });
+  clock.resume();
+  panel.running = clock.running;
+</script>
 ```
 
-For a live experiment, [clock.mjs](clock.mjs) provides the `transport` with
-a boolean `running` getter and synchronous `pause()` and `resume()` methods.
-In [demo.mjs](demo.mjs), the clock calls `onTick(t)` at each sample time in
-seconds. The demo calculates `voltage(t)` and sends it to the scope.
-The first `resume()` emits samples from zero through `initialSeconds`
-(default zero). Delayed timer callbacks catch up on all due ticks. Call
-`scope.setRunning(running)` for externally triggered transport changes.
-Timestamps must increase strictly. Call `scope.clear()` before starting a
-new recording and `scope.destroy()` to detach the controls and resize observer.
+Times and window durations are in seconds. Set `timeUnit: 'ms'` and
+`timePrecision` on both components for millisecond readouts. Each scope
+keeps a bounded history sized for the longest window at the configured
+rate. Supply strictly increasing sample times and call `clear()` before
+starting a new timeline.
+
+[demo.mjs](demo.mjs) shows how to send one tick to multiple scopes. It
+also forwards each scope's `cursorchange` event detail to the others via
+`setCursor()`. Pointer measurements follow a fraction of the plot width.
+Keyboard selections follow an exact sample timestamp. Passing `null`
+dismisses the cursor. Scopes work independently without that wiring.
 
 ## Tests
 
-Run `node --test` with a recent Node.js version. See [DESIGN.md](DESIGN.md)
-for the display rules and manual acceptance checks.
+Run `node --test` with a recent Node.js version. [DESIGN.md](DESIGN.md)
+records the original single-channel v0.1 design and acceptance checks.

@@ -11,7 +11,7 @@ function timeLabels(now, width = 536, duration = 20) {
     canvas: { clientWidth: width + 68, clientHeight: height + 92 },
     measureText: text => ({ width: text.length * 6.62 }),
     fillText(text, x, y) {
-      if (y === height + 20) labels.push(Number(text));
+      if (y > height && Number.isFinite(Number(text))) labels.push(Number(text));
     },
     clearRect() {}, save() {}, restore() {}, translate() {}, fillRect() {},
     strokeRect() {}, beginPath() {}, rect() {}, clip() {}, stroke() {}

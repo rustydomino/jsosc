@@ -83,3 +83,61 @@ test('a different experiment can choose its own tick rate', () => {
   host.advance(750);
   assert.deepEqual(times, [0, 0.25, 0.5, 0.75]);
 });
+
+test('speed changes only affect future ticks and preserve the sample interval', () => {
+  const host = fakeHost();
+  const times = [];
+  const clock = createClock({ rate: 100, onTick: t => times.push(t) }, host);
+  clock.resume();
+  host.advance(15, false);
+  clock.speed = 0.5;
+  assert.deepEqual(times, [0, 0.01]);
+  host.advance(10);
+  clock.pause();
+  clock.speed = 2;
+  host.advance(1000);
+  assert.deepEqual(times, [0, 0.01, 0.02]);
+  clock.resume();
+  host.advance(10);
+  assert.deepEqual(times, [0, 0.01, 0.02, 0.03, 0.04]);
+  assert.throws(() => { clock.speed = 0; }, RangeError);
+});
+
+test('reset starts at zero while preserving speed and transport state', () => {
+  const host = fakeHost();
+  const times = [];
+  const clock = createClock({ rate: 100, initialSeconds: 20, onTick: t => times.push(t) }, host);
+  clock.resume();
+  clock.speed = 2;
+  for (const running of [true, false]) {
+    if (!running) clock.pause();
+    times.length = 0;
+    clock.reset();
+    assert.equal(clock.running, running);
+    assert.equal(clock.speed, 2);
+    host.advance(10);
+    assert.deepEqual(times, running ? [0, 0.01, 0.02] : [0]);
+    if (!running) {
+      clock.resume();
+      host.advance(5);
+      assert.deepEqual(times, [0, 0.01]);
+    }
+  }
+});
+
+test('the second sine wave leads by 100 samples on the same 100 Hz clock', () => {
+  const host = fakeHost();
+  const first = [], second = [];
+  const clock = createClock({
+    rate: 100,
+    onTick(t) {
+      first.push(voltage(t));
+      second.push(voltage(t, 90));
+    }
+  }, host);
+  clock.resume();
+  host.advance(5000);
+  assert.equal(second.indexOf(-40), 0);
+  assert.equal(first.indexOf(-40), 100);
+  for (let i = 0; i <= 400; i++) assert.ok(Math.abs(second[i] - first[i + 100]) < 1e-10);
+});

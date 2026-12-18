@@ -10,10 +10,10 @@ export function layout(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   const small = width < 650;
-  const left = small ? 48 : 76;
-  const top = 30;
+  const left = small ? 48 : 64;
+  const top = 24;
   return { ctx, small, left, top, width: width - left - (small ? 20 : 34),
-    height: height - top - (small ? 62 : 72) };
+    height: height - top - 52 };
 }
 
 const number = n => String(+n.toFixed(6)).replace('-', '−');
@@ -35,8 +35,8 @@ function grid(box, frame, range, y, unit, timeUnit, mode) {
   ctx.fillStyle = '#a6b7cb';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  ctx.fillText(unit, -12, -20);
-  const dy = niceStep(max - min, Math.max(3, Math.floor(height / 32)));
+  ctx.fillText(unit, -12, -17);
+  const dy = niceStep(max - min, Math.max(3, Math.floor(height / 26)));
   for (let i = Math.ceil(min / dy * 2); i <= max / dy * 2; i++) {
     const v = i * dy / 2;
     const py = Math.round(y(v));
@@ -60,7 +60,7 @@ function grid(box, frame, range, y, unit, timeUnit, mode) {
       ctx.fillStyle = '#b0bfd1';
       const label = number(t);
       const half = ctx.measureText(label).width / 2;
-      ctx.fillText(label, Math.min(px, ctx.canvas.clientWidth - box.left - half - 4), height + 20);
+      ctx.fillText(label, Math.min(px, ctx.canvas.clientWidth - box.left - half - 4), height + 17);
     }
   }
   ctx.strokeStyle = '#304050';
@@ -70,8 +70,8 @@ function grid(box, frame, range, y, unit, timeUnit, mode) {
     ctx.fillRect(0, Math.round(y(0)), width, 1.3);
   }
   ctx.fillStyle = '#b0bfd1';
-  ctx.font = (small ? 12 : 14) + 'px system-ui, sans-serif';
-  ctx.fillText((mode === 'overwrite' ? 'Pass time' : 'Time') + ' (' + timeUnit + ')', width / 2, height + 44);
+  ctx.font = (small ? 12 : 13) + 'px system-ui, sans-serif';
+  ctx.fillText((mode === 'overwrite' ? 'Pass time' : 'Time') + ' (' + timeUnit + ')', width / 2, height + 36);
 }
 
 function dot(ctx, x, y, radius, color) {
@@ -81,7 +81,7 @@ function dot(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
-export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode }) {
+export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode, color = '#5ce9bd' }) {
   const { ctx, width, height, left, top } = box;
   const [min, max] = range;
   const y = v => (max - v) / (max - min) * height;
@@ -95,7 +95,7 @@ export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode
   ctx.clip();
   ctx.lineWidth = 2.6;
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#5ce9bd';
+  ctx.strokeStyle = color;
   let above = false, below = false;
   for (const segment of frame.segments) {
     ctx.beginPath();
@@ -123,8 +123,10 @@ export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode
     const x = position(history.latest, frame.segments[0], frame);
     const py = y(history.latest.value);
     if (py >= 0 && py <= height) {
-      dot(ctx, x, py, 10, '#5ce9bd30');
-      dot(ctx, x, py, 4.5, '#7affd4');
+      ctx.globalAlpha = 0.2;
+      dot(ctx, x, py, 10, color);
+      ctx.globalAlpha = 1;
+      dot(ctx, x, py, 4.5, color);
     }
   }
   if (cursor) {
