@@ -27,7 +27,10 @@ When the user asks to wrap up, at any time of day:
 2. Run `node --test` from the repository root and report the result.
 3. Update relevant project documentation to reflect the day's work and
    decisions. Leave unrelated files alone.
-4. Recheck Git status and give a brief summary of what's complete, what
+4. Stop the local demo server if it is running. Verify the command and
+   project directory before stopping it, then confirm the port is free.
+   Leave unrelated processes alone.
+5. Recheck Git status and give a brief summary of what's complete, what
    remains uncommitted, any open issues and the recommended next step.
 
 A wrap-up request alone does not authorize a commit. Wait for explicit approval.
@@ -50,5 +53,6 @@ A wrap-up request alone does not authorize a commit. Wait for explicit approval.
 - Run `node --test` from the repository root before committing. Report any
   failures or checks that could not run.
 - For visual or interaction changes, check the affected behavior in a browser.
-  To serve the demo locally, run `python3 -m http.server 8765 --bind 127.0.0.1`
+  Start the demo server only when needed. Reuse it if already running for
+  this project. Otherwise, run `python3 -m http.server 8765 --bind 127.0.0.1`
   from the repository root and open http://127.0.0.1:8765/.
