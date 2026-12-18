@@ -48,7 +48,8 @@ function grid(box, frame, range, y, unit, timeUnit, mode) {
     }
   }
   ctx.textAlign = 'center';
-  const labelWidth = Math.max(small ? 46 : 76, ctx.measureText(number(start + span)).width + 12);
+  // Reserve a fixed label slot so dropping trailing zeros can't change the grid.
+  const labelWidth = small ? 60 : 76;
   const dx = niceStep(span, Math.max(2, Math.floor(width / labelWidth)));
   for (let i = Math.ceil(start / dx * 2); i <= (start + span) / dx * 2; i++) {
     const t = i * dx / 2;
