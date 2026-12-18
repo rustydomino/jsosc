@@ -1,0 +1,106 @@
+# jsosc roadmap
+
+The goal is a browser-based virtual laboratory for undergraduate neuroscience
+and neurophysiology. The first teaching experiment will let students explore
+how ion concentrations and membrane permeabilities affect membrane voltage.
+
+The [two-channel demo](README.md) covers the first two milestones. Version
+numbers and priorities are provisional. Revisit the order as teaching needs
+become clearer, especially whether to try the GHK experiment before adding
+more measurement tools.
+
+## v0.1 — Oscilloscope prototype
+
+- [x] Single-channel Canvas display with a calibrated grid
+- [x] Scroll, sweep and overwrite modes
+- [x] Adjustable time window and vertical range
+- [x] Live numerical readout and single measurement cursor
+- [x] Sine wave demonstration
+- [x] Automated tests for sampling, display modes and measurements
+
+## v0.2 — Modular instrumentation
+
+- [x] Independent simulation clock with variable speed
+- [x] Reusable scope and control panel as native Web Components
+- [x] Shared pause, resume, clear, reset and horizontal display controls
+- [x] Independent scopes with separate vertical ranges and trace colors
+- [x] Synchronized measurement cursors
+- [x] Two-channel sine wave demo with a 90° phase difference
+
+## v0.3 — Measurement and inspection
+
+Students should be able to pause a recording, find an earlier event and
+measure it without losing sight of the relevant samples.
+
+- [ ] Add two measurement cursors shared across channels.
+- [ ] Display ΔV and Δt, and calculate frequency when the cursors span one period.
+- [ ] Support horizontal panning through retained history while paused.
+- [ ] Zoom around a selected region.
+- [ ] Distinguish the previous pass from the current pass in Overwrite mode.
+- [ ] Refine keyboard and touch controls for measurement and navigation.
+
+## v0.4 — First physiological experiment
+
+Students should be able to change a parameter in the Goldman–Hodgkin–Katz
+(GHK) voltage equation and compare the resulting voltage with the baseline.
+
+- [ ] Implement the GHK voltage calculation independently of the display.
+- [ ] Calculate individual Nernst potentials for comparison.
+- [ ] Add sliders for intracellular and extracellular K⁺, Na⁺ and Cl⁻ concentrations.
+- [ ] Add relative permeability and temperature controls.
+- [ ] Show the equation with live parameter values alongside the trace.
+- [ ] Provide physiological presets and validate parameter inputs.
+- [ ] Test numerical accuracy against known values and single-ion cases.
+- [ ] Mark parameter changes on the recording.
+
+## v0.5 — Data acquisition and recording
+
+Students should be able to save an experiment, revisit it and use the
+measurements in a lab report.
+
+- [ ] Retain recordings independently of the scope's display history.
+- [ ] Export numerical data as CSV and traces as images.
+- [ ] Annotate experimental events.
+- [ ] Replay recorded signals.
+- [ ] Save and restore experiment configurations.
+
+## v0.6 — Virtual laboratory instruments
+
+- [ ] Build a stimulus generator with configurable pulse protocols.
+- [ ] Support single-sweep and triggered acquisition.
+- [ ] Overlay recordings to compare experimental conditions.
+- [ ] Provide current-clamp and voltage-clamp interfaces.
+
+## v0.7 — Dynamic membrane simulations
+
+- [ ] Model a passive membrane as a resistor and capacitor.
+- [ ] Add numerical integration for time-dependent models.
+- [ ] Implement the Hodgkin–Huxley model and display voltage-dependent conductances.
+- [ ] Simulate ion channel blockers.
+- [ ] Model synaptic potentials.
+
+## v1.0 — Classroom release
+
+- [ ] Validate the physiological models and document their assumptions.
+- [ ] Prepare guided undergraduate experiments with student instructions.
+- [ ] Write instructor notes and expected results.
+- [ ] Test accessibility and browser compatibility.
+- [ ] Deploy the platform publicly.
+
+## Longer-term possibilities
+
+These ideas have no assigned milestone or priority.
+
+- Classic green-on-black CRT appearance and alternative display themes
+- Simulated instrument noise
+- Import of real electrophysiological recordings
+- Extracellular recording simulations
+- Cable theory and spatial membrane models
+- Multilingual interface, including Traditional Chinese
+- Embeddable experiments for teaching materials
+
+## Maintaining this roadmap
+
+Update the checkboxes as features are verified and revise milestones when
+priorities change. Keep design details in [DESIGN.md](DESIGN.md) and project
+conventions in [AGENTS.md](AGENTS.md). Use Git history for individual changes.

@@ -103,4 +103,4 @@ dismisses the cursor. Scopes work independently without that wiring.
 ## Tests
 
 Run `node --test` with a recent Node.js version. [DESIGN.md](DESIGN.md)
-records the original single-channel v0.1 design and acceptance checks.
+describes the shared clock, Web Components and two-channel acceptance checks.
