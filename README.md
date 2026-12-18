@@ -47,8 +47,12 @@ const scope = createScope(document.querySelector('.scope'), {
 for (const { seconds, current } of recording) scope.append(seconds, current);
 ```
 
-Supply a `transport` with a boolean `running` getter and synchronous `pause()`
-and `resume()` methods, as in [demo.mjs](demo.mjs). Call
+For a live experiment, [clock.mjs](clock.mjs) provides the `transport` with
+a boolean `running` getter and synchronous `pause()` and `resume()` methods.
+In [demo.mjs](demo.mjs), the clock calls `onTick(t)` at each sample time in
+seconds. The demo calculates `voltage(t)` and sends it to the scope.
+The first `resume()` emits samples from zero through `initialSeconds`
+(default zero). Delayed timer callbacks catch up on all due ticks. Call
 `scope.setRunning(running)` for externally triggered transport changes.
 Timestamps must increase strictly. Call `scope.clear()` before starting a
 new recording and `scope.destroy()` to detach the controls and resize observer.

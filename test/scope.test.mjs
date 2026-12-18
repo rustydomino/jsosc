@@ -1,43 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { History, inspect, moveCursor, trace, view } from '../signal.mjs';
-import { SineSource, voltage } from '../sine.mjs';
+import { voltage } from '../sine.mjs';
 
 function ramp(start = 0) {
   const history = new History(100, 60);
   for (let i = 0; i <= 1300; i++) history.append(start + i / 100, i);
   return history;
 }
-
-test('sine calibration and sampling are independent of update frequency', () => {
-  function run(times) {
-    const samples = [];
-    const source = new SineSource();
-    source.resume(100);
-    for (const ms of times) source.update(ms + 100, (t, v) => samples.push([t, v]));
-    return samples;
-  }
-  const samples = run([0, 5000]);
-  assert.deepEqual(samples, run([0, 1, 7, 33, 990, 3400, 5000]));
-  assert.equal(samples.length, 501);
-  assert.deepEqual(samples[0], [0, -60]);
-  assert.deepEqual(samples[100], [1, -40]);
-  assert.deepEqual(samples[300], [3, -80]);
-  assert.deepEqual(samples[500], [5, -40]);
-});
-
-test('pause freezes the clock and retains partial ticks', () => {
-  const source = new SineSource();
-  const times = [];
-  const emit = t => times.push(t);
-  source.resume(0);
-  source.pause(15, emit);
-  source.update(1000, emit);
-  assert.deepEqual(times, [0, 0.01]);
-  source.resume(1015);
-  source.update(1020, emit);
-  assert.deepEqual(times, [0, 0.01, 0.02]);
-});
 
 test('scroll, sweep and overwrite show the right passes at 13 seconds', () => {
   const h = ramp();
