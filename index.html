@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <title>jsosc · Sine wave demo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/>
+        <path d="M5 19H10L14 8L20 28L24 15L26 19H31" stroke="#0b1919" stroke-width="2.7"/></svg>
+      jsosc <span>v0.1</span>
+    </div>
+    <button id="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.75 2.75 0 1 1 4.1 2.4Q12 12 12 14m0 3v.1"/></svg>Quick guide</button>
+  </header>
+  <main>
+    <h1 class="sr-only">Oscilloscope</h1>
+    <section class="scope" aria-label="Oscilloscope display">
+      <div class="readouts">
+        <div class="live">
+          <div class="channel"><span class="swatch"></span><span id="name"></span></div>
+          <div class="value"><span id="value">—</span> <span id="unit"></span></div>
+        </div>
+        <div class="status"><span id="state"></span><span id="time"></span></div>
+        <div class="cursor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+          <output id="measurement" aria-live="off">Hover or tap to measure</output>
+        </div>
+      </div>
+      <canvas tabindex="0" aria-label="Signal plot. Use arrow keys to measure, Escape to dismiss." aria-describedby="measurement"></canvas>
+      <div class="controls">
+        <div class="transport">
+          <button id="toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="play" d="M6 4v16l14-8z"/></svg><span>Pause</span></button>
+          <button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20l-5-5a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8H8zm-1-12 9 9m-3 3h9"/></svg>Clear</button>
+        </div>
+        <fieldset>
+          <legend>Display mode</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="scroll"><span>Scroll</span></label>
+            <label><input type="radio" name="mode" value="sweep"><span>Sweep</span></label>
+            <label><input type="radio" name="mode" value="overwrite"><span>Overwrite</span></label>
+          </div>
+        </fieldset>
+        <label>Time window<select id="window"></select></label>
+        <label>Vertical range<select id="range"></select></label>
+      </div>
+    </section>
+    <section class="source" aria-label="Signal source">
+      <div class="source-name">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16C6 16 5 6 10 6S17 26 22 26s4-10 8-10"/></svg>
+        <h2>Sine wave</h2>
+      </div>
+      <dl>
+        <div><dt>Amplitude</dt><dd>20 mV</dd></div>
+        <div><dt>Offset</dt><dd>−60 mV</dd></div>
+        <div><dt>Period</dt><dd>4 s</dd></div>
+        <div><dt>Sample rate</dt><dd>100 Hz</dd></div>
+      </dl>
+    </section>
+  </main>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="Close guide">×</button></form>
+    <h2 id="guide-title">Quick guide</h2>
+    <p>The sine wave runs between −80 and −40 mV. Pause the signal and measure two peaks. They should be 4 seconds apart.</p>
+    <h3>Measure the trace</h3>
+    <p>Hover, tap, or drag across the plot. Focus the plot and use the arrow keys to step through samples. Press Escape to dismiss the cursor.</p>
+    <h3>Display modes</h3>
+    <p><b>Scroll</b> keeps the latest window in view. <b>Sweep</b> starts a fresh pass at the left edge. <b>Overwrite</b> replaces the last pass as it goes. Its axis shows time within a pass, while the cursor shows full signal time.</p>
+    <h3>Adjust the view</h3>
+    <p>Time window sets the full plot width. Change either scale while paused to inspect the recording. Clear removes the trace and keeps signal time and settings intact.</p>
+  </dialog>
+  <script type="module" src="demo.mjs"></script>
+</body>
+</html>
