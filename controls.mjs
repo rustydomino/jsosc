@@ -13,7 +13,8 @@ export class JsoscControls extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <link rel="stylesheet" href="${styles}">
-      <section class="controls" aria-label="Experiment controls">
+      <section class="controls" aria-label="Clock and display controls">
+        <h2>Clock and display controls</h2>
         <div class="status">
           <span id="state"></span>
           <span id="time" aria-label="Experiment time"></span>
@@ -26,13 +27,13 @@ export class JsoscControls extends HTMLElement {
             </svg>
             <span></span>
           </button>
-          <button id="clear" title="Clear all traces">
+          <button id="clear" title="Clear trace">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20l-5-5a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8H8zm-1-12 9 9m-3 3h9"/></svg>
-            Clear
+            Clear trace
           </button>
-          <button id="reset" title="Restart at zero">
+          <button id="reset" title="Restart the clock at zero">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.7 7"/></svg>
-            Reset
+            Reset time
           </button>
         </div>
         <fieldset>

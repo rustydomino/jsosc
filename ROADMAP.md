@@ -4,10 +4,10 @@ The goal is a browser-based virtual laboratory for undergraduate neuroscience
 and neurophysiology. The first teaching experiment will let students explore
 how ion concentrations and membrane permeabilities affect membrane voltage.
 
-The [two-channel demo](README.md) covers the first two milestones. Version
-numbers and priorities are provisional. Revisit the order as teaching needs
-become clearer, especially whether to try the GHK experiment before adding
-more measurement tools.
+The [two-channel demo](README.md) covers the first two milestones. The
+[GHK simulator](ghk.html) now connects the first v0.4 model to one scope; the
+two-channel sine demo remains the default page. Version numbers and priorities
+are provisional. Revisit the order as teaching needs become clearer.
 
 ## v0.1 — Oscilloscope prototype
 
@@ -68,14 +68,29 @@ and analyzing their own data with other tools.
 Students should be able to change a parameter in the Goldman–Hodgkin–Katz
 (GHK) voltage equation and compare the resulting voltage with the baseline.
 
-- [ ] Implement the GHK voltage calculation independently of the display.
-- [ ] Calculate individual Nernst potentials for comparison.
+- [x] Implement the GHK voltage calculation independently of the display.
+- [x] Calculate individual Nernst potentials for comparison.
 - [ ] Add sliders for intracellular and extracellular K⁺, Na⁺ and Cl⁻ concentrations.
 - [ ] Add relative permeability and temperature controls.
 - [ ] Show the equation with live parameter values alongside the trace.
 - [ ] Provide physiological presets and validate parameter inputs.
-- [ ] Test numerical accuracy against known values and single-ion cases.
-- [ ] Mark parameter changes on the recording.
+- [x] Test numerical accuracy against known values and single-ion cases.
+
+The GHK model accepts concentrations in mM, temperature in Kelvin and
+unitless relative permeabilities. All three permeability controls remain
+independent; potassium is a default reference value, not a fixed constant.
+The interface will display each ion's normalized share of total permeability
+without enforcing a sum on the underlying slider settings. It will provide
+linear and logarithmic slider scales, with an explicit zero/impermeable
+position in logarithmic mode. If all three settings are zero, the shares are
+undefined and the interface will report **No permeable ions**. Presets will
+preserve the existing trace, and **Reset time** will remain separate from
+restoring default parameters.
+
+Parameter-change markers are deferred to recording and CSV export work, with
+the virtual chart recorder as the longer-term destination. The GHK equation,
+Nernst equation and reference-potential display will be part of the browser
+experiment as the remaining v0.4 interface work.
 
 ## v0.5 — Data acquisition and recording
 
@@ -85,7 +100,7 @@ plots and choose axes and scales in other tools.
 
 - [ ] Retain recordings independently of the scope's display history.
 - [ ] Export numerical data as CSV and traces as images.
-- [ ] Annotate experimental events.
+- [ ] Annotate parameter changes and other experimental events.
 - [ ] Replay recorded signals.
 - [ ] Save and restore experiment configurations.
 

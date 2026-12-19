@@ -106,6 +106,25 @@ also forwards each scope's `cursorchange` event detail to the others via
 Keyboard selections follow an exact sample timestamp. Passing `null`
 dismisses the cursor. Scopes work independently without that wiring.
 
+## GHK model
+
+[ghk.mjs](ghk.mjs) provides the first v0.4 physiological model independently
+of the two-channel sine demo. Open the [GHK voltage simulator](ghk.html) to
+see it connected to a single scope:
+
+```js
+import { calculateGHK, DEFAULT_GHK_PARAMETERS } from './ghk.mjs';
+
+const result = calculateGHK(DEFAULT_GHK_PARAMETERS);
+console.log(result.voltage); // mV
+console.log(result.nernst.K); // K⁺ equilibrium potential in mV
+```
+
+The model accepts concentrations in mM, temperature in Kelvin and unitless
+relative permeabilities. The default values represent an illustrative resting
+neuron. The GHK page includes basic concentration, permeability and temperature
+controls, a live GHK scope readout and optional Nernst-potential guide lines.
+
 ## Tests
 
 Run `node --test` with a recent Node.js version. [DESIGN.md](DESIGN.md)

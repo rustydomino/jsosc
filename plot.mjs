@@ -81,7 +81,43 @@ function dot(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
-export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode, color = '#5ce9bd' }) {
+function referenceLabel(ctx, reference, value, unit, x, y) {
+  const baseFont = ctx.font;
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(reference.label ?? '', x, y);
+  let offset = ctx.measureText(reference.label ?? '').width;
+  if (reference.subscript) {
+    ctx.font = '9px system-ui, sans-serif';
+    ctx.fillText(reference.subscript, x + offset, y + 3);
+    offset += ctx.measureText(reference.subscript).width;
+  }
+  ctx.font = baseFont;
+  ctx.fillText(' = ' + number(value) + ' ' + unit, x + offset + 3, y);
+}
+
+function referenceLines(ctx, references, range, y, width, height, unit) {
+  for (const reference of references) {
+    if (!Number.isFinite(reference.value) || reference.value < range[0] || reference.value > range[1]) continue;
+    const py = Math.round(y(reference.value));
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = reference.color ?? '#ffd18a';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, py);
+    ctx.lineTo(width, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = reference.color ?? '#ffd18a';
+    referenceLabel(ctx, reference, reference.value, unit, 8, Math.max(13, py - 7));
+    ctx.restore();
+  }
+}
+
+export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode, color = '#5ce9bd', references = [] }) {
   const { ctx, width, height, left, top } = box;
   const [min, max] = range;
   const y = v => (max - v) / (max - min) * height;
@@ -89,6 +125,7 @@ export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode
   ctx.save();
   ctx.translate(left, top);
   grid(box, frame, range, y, unit, timeUnit, mode);
+  referenceLines(ctx, references, range, y, width, height, unit);
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, width, height);

@@ -1,9 +1,10 @@
 # jsosc — Instrument architecture
 
 jsosc gives undergraduate neurophysiology students a way to change an
-experimental condition and measure the response. The current demo covers the
-first two [roadmap milestones](ROADMAP.md). It runs two sine waves through
-independent scopes driven by one experiment clock.
+experimental condition and measure the response. The current browser demos
+cover the first two [roadmap milestones](ROADMAP.md) and the first v0.4 model.
+The default page runs two sine waves through independent scopes driven by one
+experiment clock. [ghk.html](ghk.html) runs the GHK model through one scope.
 
 ## Primary usage environment
 
@@ -61,6 +62,86 @@ The clock uses elapsed time from `performance.now()` to determine how many
 ticks are due. It emits every due tick, including after a delayed timer
 callback. Pausing or changing speed accounts for time at the old speed first.
 Pausing preserves partial ticks, and resuming excludes time spent paused.
+
+## GHK model boundary
+
+[ghk.mjs](ghk.mjs) contains the physiological calculation independently of
+the clock, controls and scope renderer. [ghk-demo.mjs](ghk-demo.mjs) connects
+it to one scope and the shared clock. `ghkVoltage(parameters)` returns the
+steady-state Goldman–Hodgkin–Katz voltage in mV. `nernstPotential(parameters)`
+returns one ion's Nernst potential in mV. `calculateGHK(parameters)` returns
+the GHK voltage and the K⁺, Na⁺ and Cl⁻ Nernst potentials together.
+
+The model accepts concentrations in mM, temperature in Kelvin and unitless
+relative permeabilities. The user interface can display temperature in °C and
+convert it at the boundary with `celsiusToKelvin()`.
+
+The equations are:
+
+```text
+VGHK = RT/F · ln(
+  (PK[K⁺]out + PNa[Na⁺]out + PCl[Cl⁻]in) /
+  (PK[K⁺]in  + PNa[Na⁺]in  + PCl[Cl⁻]out)
+)
+
+Eion = RT/(zF) · ln([ion]out / [ion]in)
+```
+
+All three permeabilities are editable. The default resting-neuron values are
+`PK = 1.00`, `PNa = 0.04` and `PCl = 0.45`, but potassium is not fixed. A
+common multiplier applied to all three permeabilities has no effect on the
+voltage because only their ratios matter. A permeability may be zero for a
+single-ion demonstration, but all three may not be zero. Chloride uses its
+negative charge in the Nernst equation and its inside/outside terms are
+reversed in the GHK equation.
+
+The controls will remain independent; the interface will not force the three
+raw permeability settings to sum to one. Their numerical readouts will show
+each ion's normalized share of the current total permeability:
+
+```text
+ion share = Pion / (PK + PNa + PCl) × 100
+```
+
+When the total is greater than zero, the three displayed shares sum to 100%.
+The labels will identify them as shares of total permeability so they are not
+mistaken for absolute permeability measurements. When all three settings are
+zero, the shares are undefined and the interface will report **No permeable
+ions** as a distinct edge case. The GHK equation remains undefined in that
+state; any neutral initial-potential behavior belongs to the experiment layer.
+
+The GHK model is a steady-state calculation. It changes immediately when its
+parameters change; it does not model the time required for a membrane to
+charge. The clock will later sample the calculated voltage so a parameter
+change can appear as a step in the trace.
+
+### Planned GHK interface
+
+The general panel will be titled **Clock and display controls**, with
+**Pause**, **Clear trace** and **Reset time** keeping their distinct meanings.
+The GHK panel will be titled **GHK parameters and calculations** and will
+provide a separate **Restore default parameters** action.
+
+The three independent permeability sliders will share a Linear/Logarithmic
+scale toggle. Changing the scale will preserve the raw numerical values.
+Logarithmic mode will retain an explicit zero/impermeable position so students
+can use single-ion cases. Concentration controls remain linear. The numerical
+permeability readouts will show normalized shares of total permeability. The
+GHK equation and calculated voltage will be visible. Checkboxes will toggle
+labeled Nernst-potential guide lines on the scope; the initial GHK scope range
+includes all three reference potentials.
+
+Selecting a preset will change parameters without clearing the existing trace.
+Parameter changes while running will be sampled on the next clock tick;
+changes while paused will update the calculations while leaving recorded
+history unchanged. Visual parameter markers are deferred to future recording
+and virtual chart-recorder work.
+
+The scope exposes a generic `setReferences()` API for drawing labeled
+horizontal reference lines. The GHK module calculates the Nernst values; the
+scope only displays the selected guides. Reference lines outside the selected
+vertical range remain hidden until the student chooses a range that includes
+them.
 
 ## Control panel and scope contracts
 
@@ -210,8 +291,8 @@ The buffer retains recent history only. Paused views cannot yet pan to
 an earlier event. After a long browser suspension, the clock processes every
 missed tick. That behavior could be expensive for more complex models.
 
-The planned Goldman–Hodgkin–Katz experiment will supply voltage from ion
-concentrations, relative permeabilities and temperature. A fixed set of inputs
-should produce a flat trace. A step in a parameter should change the calculated
-voltage at the next sample. Any membrane charging dynamics or noise would
-belong in the model. See [ROADMAP.md](ROADMAP.md) for future work.
+The planned GHK browser experiment will supply voltage from the model in the
+section above. A fixed set of inputs should produce a flat trace. A step in a
+parameter should change the calculated voltage at the next sample. Any
+membrane charging dynamics or noise would belong in a later model. See
+[ROADMAP.md](ROADMAP.md) for future work.

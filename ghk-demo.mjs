@@ -1,0 +1,123 @@
+import './controls.mjs';
+import './scope.mjs';
+import { createClock } from './clock.mjs';
+import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS } from './ghk.mjs';
+
+const panel = document.querySelector('jsosc-controls');
+const scope = document.querySelector('#ghk-scope');
+const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
+const cloneDefaults = () => ({
+  temperatureK: DEFAULT_GHK_PARAMETERS.temperatureK,
+  concentrations: Object.fromEntries(Object.entries(DEFAULT_GHK_PARAMETERS.concentrations)
+    .map(([ion, values]) => [ion, { ...values }])),
+  permeabilities: { ...DEFAULT_GHK_PARAMETERS.permeabilities }
+});
+
+let parameters = cloneDefaults();
+let result = calculateGHK(parameters);
+
+panel.configure(settings);
+scope.configure({
+  ...settings,
+  name: 'V',
+  detail: 'GHK',
+  color: '#5ce9bd',
+  unit: 'mV',
+  ranges: [[-120, 80], [-100, 0], [-90, -30]],
+  initialRange: 0
+});
+
+function format(value) {
+  return `${value.toFixed(2)} mV`;
+}
+
+const referenceStyles = {
+  K: { id: 'K', label: 'E', subscript: 'K', color: '#ffd18a' },
+  Na: { id: 'Na', label: 'E', subscript: 'Na', color: '#80b8ff' },
+  Cl: { id: 'Cl', label: 'E', subscript: 'Cl', color: '#d6a5ff' }
+};
+
+function syncControls() {
+  for (const input of document.querySelectorAll('input[data-kind="concentration"]')) {
+    input.value = parameters.concentrations[input.dataset.ion][input.dataset.side];
+  }
+  for (const input of document.querySelectorAll('input[data-kind="permeability"]')) {
+    input.value = parameters.permeabilities[input.dataset.ion];
+  }
+  document.querySelector('#temperature').value = (parameters.temperatureK - 273.15).toFixed(1);
+}
+
+function render() {
+  result = calculateGHK(parameters);
+  for (const input of document.querySelectorAll('input[data-kind="concentration"]')) {
+    document.querySelector(`[data-output="${input.dataset.ion}-${input.dataset.side}"]`).textContent = `${Number(input.value).toFixed(1)} mM`;
+  }
+  for (const input of document.querySelectorAll('input[data-kind="permeability"]')) {
+    const total = Object.values(parameters.permeabilities).reduce((sum, value) => sum + value, 0);
+    const share = total ? parameters.permeabilities[input.dataset.ion] / total * 100 : NaN;
+    document.querySelector(`[data-output="P-${input.dataset.ion}"]`).textContent = Number.isFinite(share)
+      ? `${share.toFixed(1)}%`
+      : '—';
+  }
+  const temperatureC = parameters.temperatureK - 273.15;
+  document.querySelector('#temperature-output').textContent = `${temperatureC.toFixed(1)} °C`;
+  updateReferences();
+}
+
+function updateReferences() {
+  const references = [...document.querySelectorAll('input[data-reference]:checked')]
+    .map(input => ({ ...referenceStyles[input.dataset.reference], value: result.nernst[input.dataset.reference] }));
+  scope.setReferences(references);
+}
+
+function updateParameter(input) {
+  const value = Number(input.value);
+  if (input.dataset.kind === 'concentration') {
+    parameters.concentrations[input.dataset.ion][input.dataset.side] = value;
+  } else if (input.dataset.kind === 'permeability') {
+    parameters.permeabilities[input.dataset.ion] = value;
+  } else if (input.id === 'temperature') {
+    parameters.temperatureK = celsiusToKelvin(value);
+  }
+  render();
+}
+
+document.querySelectorAll('input[type="range"]').forEach(input => {
+  input.addEventListener('input', () => updateParameter(input));
+});
+document.querySelectorAll('input[data-reference]').forEach(input => {
+  input.addEventListener('change', updateReferences);
+});
+
+document.querySelector('#restore-defaults').addEventListener('click', () => {
+  parameters = cloneDefaults();
+  syncControls();
+  render();
+});
+
+const clock = createClock({
+  rate: settings.rate,
+  initialSeconds: settings.initialWindow,
+  onTick(t) {
+    scope.addSample(t, result.voltage);
+    panel.time = t;
+  }
+});
+
+panel.addEventListener('command', ({ detail }) => {
+  if (detail === 'toggle') {
+    if (clock.running) clock.pause();
+    else clock.resume();
+    panel.running = clock.running;
+  } else if (detail === 'clear' || detail === 'reset') {
+    scope.clear();
+    if (detail === 'reset') clock.reset();
+  }
+});
+panel.addEventListener('speedchange', event => { clock.speed = event.detail; });
+panel.addEventListener('viewchange', event => scope.setView(event.detail));
+
+syncControls();
+render();
+clock.resume();
+panel.running = clock.running;

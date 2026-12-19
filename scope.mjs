@@ -16,6 +16,7 @@ export class JsoscScope extends HTMLElement {
   #cursor = null;
   #mode = 'scroll';
   #duration;
+  #references = [];
 
   constructor() {
     super();
@@ -77,6 +78,7 @@ export class JsoscScope extends HTMLElement {
     this.#history = new History(rate, Math.max(...windows));
     this.#channel = { unit, ranges, precision, color, timeUnit, timePrecision };
     this.#cursor = null;
+    this.#references = [];
     const root = this.shadowRoot;
     root.querySelector('.scope').style.setProperty('--trace', color);
     root.querySelector('.name').textContent = name;
@@ -93,6 +95,11 @@ export class JsoscScope extends HTMLElement {
   setView({ mode, duration }) {
     this.#mode = mode;
     this.#duration = duration;
+    this.#schedule();
+  }
+
+  setReferences(references = []) {
+    this.#references = references.map(reference => ({ ...reference }));
     this.#schedule();
   }
 
@@ -164,7 +171,7 @@ export class JsoscScope extends HTMLElement {
     if (this.#measurement.textContent !== reading) this.#measurement.textContent = reading;
     this.#value.textContent = history.latest ? format(history.latest.value) : '—';
     paint(box, history, frame, cursor, {
-      ...this.#channel, mode: this.#mode, range: ranges[this.#range.selectedIndex]
+      ...this.#channel, mode: this.#mode, range: ranges[this.#range.selectedIndex], references: this.#references
     });
   }
 }
