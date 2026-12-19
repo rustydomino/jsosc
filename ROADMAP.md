@@ -70,10 +70,10 @@ Students should be able to change a parameter in the Goldman–Hodgkin–Katz
 
 - [x] Implement the GHK voltage calculation independently of the display.
 - [x] Calculate individual Nernst potentials for comparison.
-- [ ] Add sliders for intracellular and extracellular K⁺, Na⁺ and Cl⁻ concentrations.
-- [ ] Add relative permeability and temperature controls.
-- [ ] Show the equation with live parameter values alongside the trace.
-- [ ] Provide physiological presets and validate parameter inputs.
+- [x] Add sliders and numeric inputs for intracellular and extracellular K⁺, Na⁺ and Cl⁻ concentrations.
+- [x] Add logarithmic relative-permeability and temperature controls.
+- [x] Show the GHK equation alongside the trace.
+- [x] Provide physiologically motivated defaults and validate parameter inputs.
 - [x] Test numerical accuracy against known values and single-ion cases.
 
 The GHK model accepts concentrations in mM, temperature in Kelvin and
@@ -83,17 +83,18 @@ The interface will display each ion's normalized share of total permeability
 without enforcing a sum on the underlying slider settings. The current GHK
 page uses logarithmic permeability sliders from 0.001 to 100, with an explicit
 zero/impermeable position. A future linear/logarithmic toggle can preserve the
-raw slider values when changing scale. If all three settings are zero, the shares are
-undefined and the interface will report **No permeable ions**. The browser
+raw slider values when changing scale. If all three settings are zero, the shares
+are undefined and the interface will report **No permeable ions**. The browser
 experiment uses 0 mV as its neutral initial condition while explaining that
-the GHK equation itself is undefined. Presets will
-preserve the existing trace, and **Reset time** will remain separate from
-restoring default parameters.
+the GHK equation itself is undefined. The equation is shown symbolically; live
+numeric substitution and named preset collections are outside the v0.4 scope.
+**Restore defaults** preserves the existing trace, and **Reset time** remains
+separate from restoring default parameters.
 
 Parameter-change markers are deferred to recording and CSV export work, with
 the virtual chart recorder as the longer-term destination. The GHK equation,
-Nernst equation and reference-potential display will be part of the browser
-experiment as the remaining v0.4 interface work.
+Nernst equation and reference-potential display complete the v0.4 browser
+experiment. Future work proceeds with data acquisition and recording.
 
 ## v0.5 — Data acquisition and recording
 

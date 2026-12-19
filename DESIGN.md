@@ -121,7 +121,7 @@ parameters change; it does not model the time required for a membrane to
 charge. The clock will later sample the calculated voltage so a parameter
 change can appear as a step in the trace.
 
-### Planned GHK interface
+### GHK interface
 
 The general panel will be titled **Clock and display controls**, with
 **Pause**, **Clear trace** and **Reset time** keeping their distinct meanings.
@@ -132,10 +132,11 @@ The three independent permeability sliders currently use a logarithmic scale
 from 0.001 to 100, with an explicit zero/impermeable position so students can
 use single-ion cases. A later linear/logarithmic toggle may preserve the raw
 numerical values when changing scale. Concentration controls remain linear.
-The numerical permeability readouts show normalized shares of total permeability. The
-GHK equation and calculated voltage will be visible. Checkboxes will toggle
-labeled Nernst-potential guide lines on the scope; the initial GHK scope range
-includes all three reference potentials.
+The numerical permeability readouts show normalized shares of total permeability.
+The GHK equation is displayed symbolically alongside the calculated voltage;
+live numeric substitution is intentionally out of scope for this version.
+Checkboxes toggle labeled Nernst-potential guide lines on the scope; the initial
+GHK scope range includes all three reference potentials.
 
 Each concentration slider has a synchronized numeric input for direct keyboard
 entry. A shared **Slider maximum** field below the ion table defaults to 200 mM,
@@ -145,7 +146,8 @@ expands the slider range to include it. Invalid, nonpositive or
 greater-than-999 mM concentrations are rejected. Temperature uses a direct
 numeric field from 4 to 95 °C rather than a slider.
 
-Selecting a preset will change parameters without clearing the existing trace.
+The **Restore default parameters** action changes parameters without clearing
+the existing trace. Named preset collections are intentionally out of scope.
 Parameter changes while running will be sampled on the next clock tick;
 changes while paused will update the calculations while leaving recorded
 history unchanged. Visual parameter markers are deferred to future recording
