@@ -88,8 +88,6 @@ function render() {
       ? `${share.toFixed(1)}%`
       : '—';
   }
-  const temperatureC = parameters.temperatureK - 273.15;
-  document.querySelector('#temperature-output').textContent = `${temperatureC.toFixed(1)} °C`;
   status.textContent = result.neutralInitial
     ? 'No permeable ions. The GHK equation is undefined; this experiment uses 0 mV as the neutral initial condition.'
     : '';
@@ -120,17 +118,23 @@ function updateParameter(input) {
   } else if (input.dataset.kind === 'permeability') {
     parameters.permeabilities[input.dataset.ion] = value;
   } else if (input.id === 'temperature') {
+    if (!Number.isFinite(value) || value < 4 || value > 95) {
+      syncControls();
+      status.textContent = 'Temperature must be between 4 and 95 °C.';
+      return;
+    }
     parameters.temperatureK = celsiusToKelvin(value);
   }
   render();
 }
 
-document.querySelectorAll('input[data-kind="concentration"][data-role="slider"], input[data-kind="permeability"], #temperature').forEach(input => {
+document.querySelectorAll('input[data-kind="concentration"][data-role="slider"], input[data-kind="permeability"]').forEach(input => {
   input.addEventListener('input', () => updateParameter(input));
 });
 document.querySelectorAll('input[data-kind="concentration"][data-role="value"]').forEach(input => {
   input.addEventListener('change', () => updateParameter(input));
 });
+document.querySelector('#temperature').addEventListener('change', () => updateParameter(document.querySelector('#temperature')));
 document.querySelector('#concentration-max').addEventListener('change', event => {
   const value = Number(event.target.value);
   const largestConcentration = Math.max(...Object.values(parameters.concentrations)

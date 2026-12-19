@@ -43,13 +43,13 @@ jsosc-scope { --plot-height: clamp(193px, calc(46vh - 153px), 410px) }
 .parameter-heading span:first-child { text-align: left }
 .parameter-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0 }
 .parameter-cell input[type="range"], .temperature input { width: 100%; accent-color: var(--mint) }
-.parameter-cell input[type="number"], .slider-limit input { width: 88px; height: 30px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: #1d2632; color: #e3ebf5; font: 13px var(--mono) }
-.slider-limit { display: inline-flex; align-items: center; gap: 7px; color: #d5deea; font-size: 12px; font-weight: 500 }
+.parameter-cell input[type="number"], .condition-entry input { width: 88px; height: 30px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: #1d2632; color: #e3ebf5; font: 13px var(--mono) }
 .parameter-cell output, .temperature output { color: #e3ebf5; font: 13px var(--mono); text-align: right; white-space: nowrap }
 .ion-label { font-size: 14px; font-weight: 650 }
 .parameter-row sup, .ghk-options sub, .equation sub, .equation sup { line-height: 0 }
 .ghk-options { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.4fr); gap: 20px; border-top: 1px solid var(--line); padding-top: 16px }
-.temperature { display: grid; grid-template-columns: 90px minmax(0, 1fr) 54px; align-items: center; gap: 10px; color: #d5deea; font-size: 13px }
+.condition-entries { display: flex; align-items: center; gap: 24px; flex-wrap: wrap }
+.condition-entry { display: inline-flex; align-items: center; gap: 8px; color: #d5deea; font-size: 13px; white-space: nowrap }
 .overlays { display: flex; align-items: center; gap: 18px; flex-wrap: wrap }
 .overlays legend { flex: 0 0 100%; margin-bottom: 0 }
 .overlays label { display: flex; align-items: center; gap: 6px; color: #d5deea; font-size: 13px; white-space: nowrap }
