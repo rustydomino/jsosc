@@ -98,6 +98,8 @@ export function paint(box, history, frame, cursor, { range, unit, timeUnit, mode
   ctx.strokeStyle = color;
   let above = false, below = false;
   for (const segment of frame.segments) {
+    // Overwrite keeps the current pass first, followed by the older remainder.
+    ctx.globalAlpha = mode === 'overwrite' && segment !== frame.segments[0] ? 0.3 : 1;
     ctx.beginPath();
     // Clip the line entering from the left, keeping the offscreen sample
     // out of the cursor's visible index range.

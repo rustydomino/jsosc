@@ -29,15 +29,30 @@ more measurement tools.
 
 ## v0.3 — Measurement and inspection
 
-Students should be able to pause a recording, find an earlier event and
-measure it without losing sight of the relevant samples.
+Students should practice adjusting the display, including stretching and
+compressing the time axis, and use mouseover readings to inspect samples.
+The existing time-window selector already supports changing the time scale.
+
+- [x] Distinguish the previous pass from the current pass in Overwrite mode.
+- [ ] Refine keyboard and touch controls for measurement and navigation.
+
+### Deferred measurement and navigation features
+
+The existing mouseover readings are sufficient for now. Revisit A/B markers
+when a teaching exercise needs persistent comparison of two points. Preserve
+timestamp-based sample selection as navigation evolves so these can be added
+later.
 
 - [ ] Add two measurement cursors shared across channels.
 - [ ] Display ΔV and Δt, and calculate frequency when the cursors span one period.
 - [ ] Support horizontal panning through retained history while paused.
 - [ ] Zoom around a selected region.
-- [ ] Distinguish the previous pass from the current pass in Overwrite mode.
-- [ ] Refine keyboard and touch controls for measurement and navigation.
+
+Panning and region-based zoom are on hold. Keep the existing time-window
+selector for stretching and compressing the time axis. A future virtual
+chart recorder could provide a continuous record for inspection.
+CSV export will also let students practice plotting
+and analyzing their own data with other tools.
 
 ## v0.4 — First physiological experiment
 
@@ -56,7 +71,8 @@ Students should be able to change a parameter in the Goldman–Hodgkin–Katz
 ## v0.5 — Data acquisition and recording
 
 Students should be able to save an experiment, revisit it and use the
-measurements in a lab report.
+measurements in a lab report. CSV export should support learning to construct
+plots and choose axes and scales in other tools.
 
 - [ ] Retain recordings independently of the scope's display history.
 - [ ] Export numerical data as CSV and traces as images.
@@ -91,6 +107,7 @@ measurements in a lab report.
 
 These ideas have no assigned milestone or priority.
 
+- Virtual chart recorder output for inspecting a continuous experimental record
 - Classic green-on-black CRT appearance and alternative display themes
 - Simulated instrument noise
 - Import of real electrophysiological recordings

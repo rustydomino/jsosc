@@ -134,6 +134,8 @@ For a 10 s window with origin 0 s and the latest sample at 13 s:
 
 A sample exactly on a pass boundary starts the new pass. Overwrite draws the
 two passes as separate segments with a 12-pixel gap ahead of the newest point.
+The current pass uses full brightness. The previous pass uses the same channel
+color at 30% opacity. Cursors and readings retain their normal appearance.
 Stepping right across that gap takes the cursor into the older pass.
 
 [plot.mjs](plot.mjs) draws the grid, trace and cursor with Canvas 2D.

@@ -30,7 +30,8 @@ one second later. Both peak at −40 mV.
   duration shown on both plots. Vertical ranges are independent.
 - **Scroll** keeps recent history in view. **Sweep** starts a fresh pass at
   the left edge. **Overwrite** replaces the previous pass progressively.
-  Its axis shows time within a pass, while the cursor shows experiment time.
+  The previous pass is dimmed. Its axis shows time within a pass, while the
+  cursor shows experiment time.
 - The demo opens with 20 s of generated history. **Clear** discards both
   traces while preserving the clock. **Reset** clears both and samples at
   zero. Both actions preserve speed, display settings and pause state.
