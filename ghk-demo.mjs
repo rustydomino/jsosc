@@ -6,6 +6,8 @@ import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS, nernstPotential 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#ghk-scope');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
+const MAX_CONCENTRATION = 999;
+let concentrationMaximum = 200;
 const cloneDefaults = () => ({
   temperatureK: DEFAULT_GHK_PARAMETERS.temperatureK,
   concentrations: Object.fromEntries(Object.entries(DEFAULT_GHK_PARAMETERS.concentrations)
@@ -57,19 +59,27 @@ const referenceStyles = {
 };
 
 function syncControls() {
-  for (const input of document.querySelectorAll('input[data-kind="concentration"]')) {
+  for (const input of document.querySelectorAll('input[data-kind="concentration"][data-role="slider"]')) {
+    input.max = concentrationMaximum;
     input.value = parameters.concentrations[input.dataset.ion][input.dataset.side];
+  }
+  for (const input of document.querySelectorAll('input[data-kind="concentration"][data-role="value"]')) {
+    input.value = parameters.concentrations[input.dataset.ion][input.dataset.side].toFixed(1);
   }
   for (const input of document.querySelectorAll('input[data-kind="permeability"]')) {
     input.value = parameters.permeabilities[input.dataset.ion];
   }
+  document.querySelector('#concentration-max').value = concentrationMaximum;
   document.querySelector('#temperature').value = (parameters.temperatureK - 273.15).toFixed(1);
 }
 
 function render() {
   result = calculateExperimentState();
-  for (const input of document.querySelectorAll('input[data-kind="concentration"]')) {
-    document.querySelector(`[data-output="${input.dataset.ion}-${input.dataset.side}"]`).textContent = `${Number(input.value).toFixed(1)} mM`;
+  for (const input of document.querySelectorAll('input[data-kind="concentration"][data-role="slider"]')) {
+    input.value = parameters.concentrations[input.dataset.ion][input.dataset.side];
+  }
+  for (const input of document.querySelectorAll('input[data-kind="concentration"][data-role="value"]')) {
+    input.value = parameters.concentrations[input.dataset.ion][input.dataset.side].toFixed(1);
   }
   for (const input of document.querySelectorAll('input[data-kind="permeability"]')) {
     const total = Object.values(parameters.permeabilities).reduce((sum, value) => sum + value, 0);
@@ -95,7 +105,18 @@ function updateReferences() {
 function updateParameter(input) {
   const value = Number(input.value);
   if (input.dataset.kind === 'concentration') {
+    if (!Number.isFinite(value) || value <= 0 || value > MAX_CONCENTRATION) {
+      syncControls();
+      status.textContent = value > MAX_CONCENTRATION
+        ? `Concentration cannot exceed ${MAX_CONCENTRATION} mM.`
+        : 'Concentration must be greater than 0 mM.';
+      return;
+    }
     parameters.concentrations[input.dataset.ion][input.dataset.side] = value;
+    if (value > concentrationMaximum) {
+      concentrationMaximum = value;
+      syncControls();
+    }
   } else if (input.dataset.kind === 'permeability') {
     parameters.permeabilities[input.dataset.ion] = value;
   } else if (input.id === 'temperature') {
@@ -104,8 +125,28 @@ function updateParameter(input) {
   render();
 }
 
-document.querySelectorAll('input[type="range"]').forEach(input => {
+document.querySelectorAll('input[data-kind="concentration"][data-role="slider"], input[data-kind="permeability"], #temperature').forEach(input => {
   input.addEventListener('input', () => updateParameter(input));
+});
+document.querySelectorAll('input[data-kind="concentration"][data-role="value"]').forEach(input => {
+  input.addEventListener('change', () => updateParameter(input));
+});
+document.querySelector('#concentration-max').addEventListener('change', event => {
+  const value = Number(event.target.value);
+  const largestConcentration = Math.max(...Object.values(parameters.concentrations)
+    .flatMap(({ inside, outside }) => [inside, outside]));
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_CONCENTRATION) {
+    event.target.value = concentrationMaximum;
+    status.textContent = value > MAX_CONCENTRATION
+      ? `Slider maximum cannot exceed ${MAX_CONCENTRATION} mM.`
+      : 'Slider maximum must be greater than 0 mM.';
+    return;
+  }
+  concentrationMaximum = Math.max(value, largestConcentration);
+  syncControls();
+  status.textContent = value < largestConcentration
+    ? `Slider maximum raised to ${concentrationMaximum.toFixed(1)} mM to include the current values.`
+    : '';
 });
 document.querySelectorAll('input[data-reference]').forEach(input => {
   input.addEventListener('change', updateReferences);
@@ -113,6 +154,7 @@ document.querySelectorAll('input[data-reference]').forEach(input => {
 
 document.querySelector('#restore-defaults').addEventListener('click', () => {
   parameters = cloneDefaults();
+  concentrationMaximum = 200;
   syncControls();
   render();
 });

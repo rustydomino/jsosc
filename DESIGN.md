@@ -133,6 +133,13 @@ GHK equation and calculated voltage will be visible. Checkboxes will toggle
 labeled Nernst-potential guide lines on the scope; the initial GHK scope range
 includes all three reference potentials.
 
+Each concentration slider has a synchronized numeric input for direct keyboard
+entry. A shared **Slider maximum** field defaults to 200 mM, accepts values up
+to 999 mM and changes the display range without changing stored concentrations.
+Entering a concentration above the current maximum expands the slider range to
+include it. Invalid, nonpositive or greater-than-999 mM concentrations are
+rejected.
+
 Selecting a preset will change parameters without clearing the existing trace.
 Parameter changes while running will be sampled on the next clock tick;
 changes while paused will update the calculations while leaving recorded
