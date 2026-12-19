@@ -34,7 +34,9 @@ compressing the time axis, and use mouseover readings to inspect samples.
 The existing time-window selector already supports changing the time scale.
 
 - [x] Distinguish the previous pass from the current pass in Overwrite mode.
-- [ ] Refine keyboard and touch controls for measurement and navigation.
+
+The agreed v0.3 scope is complete. Further measurement and navigation work
+below is deferred.
 
 ### Deferred measurement and navigation features
 
@@ -47,6 +49,13 @@ later.
 - [ ] Display ΔV and Δt, and calculate frequency when the cursors span one period.
 - [ ] Support horizontal panning through retained history while paused.
 - [ ] Zoom around a selected region.
+- [ ] Refine keyboard and touch controls for measurement and navigation.
+
+Keyboard navigation refinements are on hold; existing keyboard behavior stays
+available. jsosc primarily targets desktop browsers, with small mobile devices
+outside the primary design and testing scope. Touch refinements are also
+deferred. See [future accessibility considerations](DESIGN.md#future-accessibility-considerations)
+for topics to revisit, including keyboard access and assistive technology.
 
 Panning and region-based zoom are on hold. Keep the existing time-window
 selector for stretching and compressing the time axis. A future virtual

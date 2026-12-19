@@ -4,6 +4,11 @@ Reusable JavaScript oscilloscope and control panel for undergraduate
 neurophysiology experiments. The demo uses two independent scopes, one
 control panel and a single 100 Hz simulation clock.
 
+jsosc is primarily intended for desktop browsers on desktop or laptop
+computers. Small mobile devices are not a primary design or testing target.
+Keyboard and touch refinements are deferred; see the
+[future accessibility considerations](DESIGN.md#future-accessibility-considerations).
+
 ## Run locally
 
 Serve this folder over HTTP. For example, with Python 3:

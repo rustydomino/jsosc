@@ -5,6 +5,14 @@ experimental condition and measure the response. The current demo covers the
 first two [roadmap milestones](ROADMAP.md). It runs two sine waves through
 independent scopes driven by one experiment clock.
 
+## Primary usage environment
+
+jsosc is primarily intended for desktop browsers on desktop or laptop
+computers, with enough screen space to compare traces and experiment controls.
+Small mobile devices are not a primary design or testing target. Existing
+responsive layouts and basic touch interactions remain available, but further
+touch refinements are deferred.
+
 ## How the parts fit together
 
 The experiment connects the instruments. For each tick, it calculates both
@@ -110,7 +118,7 @@ display without emitting another event.
 The cursor shows the stored timestamp and value separately from the latest
 reading. Blank regions give no reading. The demo keeps sample times and views
 aligned so students can compare voltages at one instant. A pair of independently
-movable cursors for measuring differences is planned.
+movable cursors for measuring differences is deferred.
 
 ## Display modes and rendering
 
@@ -170,6 +178,31 @@ interaction checks when changing the instruments.
    and new traces. Reset should return to 0 s without replaying startup history.
 5. Resize the page and change the time window. Both time axes should remain
    aligned and tick spacing should stay stable while scrolling.
+
+## Future accessibility considerations
+
+Accessibility remains relevant to the desktop teaching experience. Keyboard
+navigation refinements are on hold, and the existing arrow-key measurement
+and Escape dismissal behavior remains unchanged. The following are future
+review topics, not implemented features or claims of accessibility compliance:
+
+- **Keyboard use and focus.** Review a complete experiment without a mouse,
+  including logical focus order, visible focus, discoverable measurement
+  instructions and efficient movement through samples.
+- **Screen readers and numerical alternatives.** Review control labels and
+  access to timestamps, voltages and experimental state without relying on
+  the canvas. Choose announcements that do not overwhelm students as values
+  update continuously.
+- **Visual readability.** Check text size, contrast, browser zoom and ways to
+  distinguish channels and trace states without relying on color alone.
+- **Motion and interaction.** Review pausing animated displays and the ease of
+  selecting controls. If touch refinements are revisited, consider target
+  sizes, measurement dismissal and interaction with page scrolling.
+- **Verification.** Test representative teaching tasks with keyboard-only
+  input and assistive technology before the classroom release.
+
+These considerations have no assigned implementation milestone beyond the
+classroom-release accessibility review in [ROADMAP.md](ROADMAP.md).
 
 ## Current limits and next experiment
 
