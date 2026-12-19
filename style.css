@@ -23,6 +23,8 @@ button:hover { color: white }
 :focus-visible { outline: 2px solid #82caff; outline-offset: 3px }
 main { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
 jsosc-scope { --plot-height: clamp(193px, calc(46vh - 153px), 410px) }
+.instrument-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 14px; align-items: stretch }
+.instrument-row jsosc-scope, .instrument-row jsosc-recorder { min-width: 0 }
 .page-link { color: var(--muted); font-size: 14px; text-decoration: none }
 .page-link:hover { color: white }
 .ghk-panel, .equation { border: 1px solid var(--line); border-radius: 15px; background: #121923; box-shadow: 0 6px 24px #0002 }
@@ -80,6 +82,7 @@ dialog p { color: #ccdae8; line-height: 1.5; margin: 0 0 8px }
 @media (max-width: 650px) {
   body { width: 96% }
   main { gap: 10px }
+  .instrument-row { grid-template-columns: 1fr }
   header { height: 56px; padding: 0 5px }
   .brand { font-size: 22px; gap: 7px }
   .brand svg { width: 27px; height: 27px }

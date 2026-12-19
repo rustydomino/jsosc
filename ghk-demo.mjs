@@ -1,16 +1,19 @@
 import './controls.mjs';
 import './scope.mjs';
+import './recorder.mjs';
 import { createClock } from './clock.mjs';
 import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS, nernstPotential } from './ghk.mjs';
 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#ghk-scope');
+const recorder = document.querySelector('#ghk-recorder');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
 const MAX_CONCENTRATION = 999;
 const PERMEABILITY_MIN = 0.001;
 const PERMEABILITY_MAX = 100;
 const PERMEABILITY_STEPS = 1000;
 let concentrationMaximum = 200;
+let experimentTime = 0;
 const cloneDefaults = () => ({
   temperatureK: DEFAULT_GHK_PARAMETERS.temperatureK,
   concentrations: Object.fromEntries(Object.entries(DEFAULT_GHK_PARAMETERS.concentrations)
@@ -37,6 +40,13 @@ let result = calculateGHK(parameters);
 const status = document.querySelector('#ghk-status');
 
 panel.configure(settings);
+recorder.configure({
+  channels: [{ id: 'V', label: 'Membrane voltage', unit: 'mV' }],
+  rate: settings.rate,
+  window: settings.initialWindow,
+  range: [-120, 80],
+  channelId: 'V'
+});
 scope.configure({
   ...settings,
   name: 'V',
@@ -143,6 +153,17 @@ function updateParameter(input) {
     parameters.temperatureK = celsiusToKelvin(value);
   }
   render();
+  recorder.addEvent({
+    time: experimentTime,
+    type: 'parameter-change',
+    label: input.id === 'temperature'
+      ? 'Temperature changed'
+      : input.dataset.kind === 'permeability'
+        ? `P${input.dataset.ion} changed`
+        : `${input.dataset.ion} ${input.dataset.side} concentration changed`,
+    source: 'ghk',
+    data: { kind: input.dataset.kind, ion: input.dataset.ion, side: input.dataset.side, value }
+  });
 }
 
 document.querySelectorAll('input[data-kind="concentration"][data-role="slider"], input[data-kind="permeability"]').forEach(input => {
@@ -178,13 +199,21 @@ document.querySelector('#restore-defaults').addEventListener('click', () => {
   concentrationMaximum = 200;
   syncControls();
   render();
+  recorder.addEvent({
+    time: experimentTime,
+    type: 'defaults-restored',
+    label: 'Default parameters restored',
+    source: 'ghk'
+  });
 });
 
 const clock = createClock({
   rate: settings.rate,
   initialSeconds: settings.initialWindow,
   onTick(t) {
+    experimentTime = t;
     scope.addSample(t, result.voltage);
+    recorder.addSample(t, { V: result.voltage });
     panel.time = t;
   }
 });
@@ -196,7 +225,11 @@ panel.addEventListener('command', ({ detail }) => {
     panel.running = clock.running;
   } else if (detail === 'clear' || detail === 'reset') {
     scope.clear();
-    if (detail === 'reset') clock.reset();
+    if (detail === 'reset') {
+      recorder.clear();
+      experimentTime = 0;
+      clock.reset();
+    }
   }
 });
 panel.addEventListener('speedchange', event => { clock.speed = event.detail; });

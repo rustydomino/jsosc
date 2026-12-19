@@ -50,6 +50,25 @@ legend, .controls > label, .readouts label { color: #b3c0d0; font-size: 13px; fo
 .modes span:hover { color: white }
 .modes input:checked + span { background: #1c3937; color: var(--mint); box-shadow: inset 0 0 0 1px #305952 }
 
+.recorder { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 12px }
+.recorder-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.recorder-actions button, .recorder-jump button { height: 32px; padding: 0 8px; font-size: 12px }
+.recorder-actions button { display: flex; align-items: center; justify-content: center; gap: 6px }
+.recorder-actions button svg { width: 15px; height: 15px }
+.recorder-actions #record svg { fill: currentColor; stroke: none }
+.recorder-actions #record .pause-icon { display: block }
+.recorder-actions #record .record-icon { display: none }
+.recorder-actions #record:not(.recording) .pause-icon { display: none }
+.recorder-actions #record:not(.recording) .record-icon { display: block }
+.recorder-actions #record { color: #09221d; background: var(--mint); border-color: transparent }
+.paper-wrap { flex: 1; min-height: 0; margin-top: 10px; border: 1px solid #c4c8c0; background: #fcfbf5; overflow: hidden }
+#paper { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; cursor: grab; outline-offset: -4px }
+#paper:active { cursor: grabbing }
+.timeline-label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; margin-top: 8px; color: #b3c0d0; font-size: 12px }
+.timeline-label input { width: 100%; accent-color: var(--mint) }
+.timeline-label output { margin: 0; color: #e3ebf5; font: 12px var(--mono); white-space: nowrap }
+.recorder-hint { margin: 6px 0 0; color: #8493a3; font-size: 11px }
+
 .readouts, .channel, .readouts label { display: flex; align-items: center; gap: 12px }
 .readouts { padding: 14px 24px 0; gap: 22px }
 .channel { min-width: 101px }

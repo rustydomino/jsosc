@@ -182,6 +182,22 @@ Clear and Reset both preserve speed, running state and display settings.
 After Clear, a paused scope stays empty until a new sample arrives. The
 experiment updates `panel.time` on each tick, independently of scope history.
 
+### Virtual recorder
+
+[`recorder.mjs`](recorder.mjs) provides a separate `RecordingSession` data
+model and `<jsosc-recorder>` playback component. The experiment sends the
+recorder timestamped channel values with `addSample()` and module-defined
+timeline events with `addEvent()`. The recorder retains its own in-memory
+history, so clearing or changing the live scope does not erase a recording.
+
+The recorder panel provides a paper-style trace, recording status, manual
+horizontal navigation while paused, a return-to-live control and CSV export.
+Recording pause does not pause or rewind the simulation clock; gaps in capture
+remain blank on the paper. The recorder does not yet replace the live scope
+display during playback. CSV uses a long, channel-oriented format so future
+recordings can contain voltage, current and other channels without changing
+the data contract. IndexedDB persistence and experiment replay are future work.
+
 ### What each scope owns
 
 - **Channel settings.** Name, optional detail, unit, precision, color and
@@ -303,9 +319,11 @@ classroom-release accessibility review in [ROADMAP.md](ROADMAP.md).
 
 ## Current limits and next experiment
 
-The buffer retains recent history only. Paused views cannot yet pan to
-an earlier event. After a long browser suspension, the clock processes every
-missed tick. That behavior could be expensive for more complex models.
+The live scope buffer retains recent history only; the virtual recorder keeps
+the current recording separately in memory. The scope cannot yet display an
+earlier recorder segment directly. After a long browser suspension, the clock
+processes every missed tick. That behavior could be expensive for more complex
+models.
 
 The planned GHK browser experiment will supply voltage from the model in the
 section above. A fixed set of inputs should produce a flat trace. A step in a

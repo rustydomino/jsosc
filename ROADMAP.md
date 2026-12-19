@@ -102,11 +102,18 @@ Students should be able to save an experiment, revisit it and use the
 measurements in a lab report. CSV export should support learning to construct
 plots and choose axes and scales in other tools.
 
-- [ ] Retain recordings independently of the scope's display history.
-- [ ] Export numerical data as CSV and traces as images.
-- [ ] Annotate parameter changes and other experimental events.
+- [x] Retain recordings independently of the scope's display history.
+- [x] Export numerical data as CSV.
+- [ ] Export traces as images.
+- [x] Annotate parameter changes and other experimental events.
 - [ ] Replay recorded signals.
 - [ ] Save and restore experiment configurations.
+
+The first recorder slice is defined in [RECORDER.md](RECORDER.md). It provides
+an in-memory multi-channel timeline, generic event markers, a paper-style trace
+with paused horizontal navigation and CSV export. IndexedDB persistence,
+displaying an earlier recording segment in the live scope and replaying
+recorded signals remain future work.
 
 ## v0.6 — Virtual laboratory instruments
 
@@ -135,7 +142,6 @@ plots and choose axes and scales in other tools.
 
 These ideas have no assigned milestone or priority.
 
-- Virtual chart recorder output for inspecting a continuous experimental record
 - Classic green-on-black CRT appearance and alternative display themes
 - Simulated instrument noise
 - Import of real electrophysiological recordings
