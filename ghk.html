@@ -26,6 +26,7 @@
         <div>
           <h2 id="ghk-title">GHK parameters and calculations</h2>
           <p>Change a parameter while running to record its effect on membrane voltage.</p>
+          <p id="ghk-status" class="model-status" role="status"></p>
         </div>
         <button id="restore-defaults" type="button">Restore defaults</button>
       </div>
@@ -62,9 +63,9 @@
           </fieldset>
           <fieldset class="overlays">
             <legend>Equilibrium potential overlays</legend>
-            <label><input type="checkbox" data-reference="K"> Show E<sub>K</sub></label>
-            <label><input type="checkbox" data-reference="Na"> Show E<sub>Na</sub></label>
-            <label><input type="checkbox" data-reference="Cl"> Show E<sub>Cl</sub></label>
+            <label><input type="checkbox" data-reference="K"><span>Show E<sub>K</sub></span></label>
+            <label><input type="checkbox" data-reference="Na"><span>Show E<sub>Na</sub></span></label>
+            <label><input type="checkbox" data-reference="Cl"><span>Show E<sub>Cl</sub></span></label>
           </fieldset>
         </div>
       </div>

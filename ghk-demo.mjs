@@ -1,7 +1,7 @@
 import './controls.mjs';
 import './scope.mjs';
 import { createClock } from './clock.mjs';
-import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS } from './ghk.mjs';
+import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS, nernstPotential } from './ghk.mjs';
 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#ghk-scope');
@@ -15,6 +15,7 @@ const cloneDefaults = () => ({
 
 let parameters = cloneDefaults();
 let result = calculateGHK(parameters);
+const status = document.querySelector('#ghk-status');
 
 panel.configure(settings);
 scope.configure({
@@ -29,6 +30,24 @@ scope.configure({
 
 function format(value) {
   return `${value.toFixed(2)} mV`;
+}
+
+function calculateExperimentState() {
+  const totalPermeability = Object.values(parameters.permeabilities)
+    .reduce((sum, value) => sum + value, 0);
+  if (totalPermeability > 0) {
+    return { ...calculateGHK(parameters), neutralInitial: false };
+  }
+
+  return {
+    voltage: 0,
+    neutralInitial: true,
+    nernst: {
+      K: nernstPotential({ temperatureK: parameters.temperatureK, ...parameters.concentrations.K, charge: 1 }),
+      Na: nernstPotential({ temperatureK: parameters.temperatureK, ...parameters.concentrations.Na, charge: 1 }),
+      Cl: nernstPotential({ temperatureK: parameters.temperatureK, ...parameters.concentrations.Cl, charge: -1 })
+    }
+  };
 }
 
 const referenceStyles = {
@@ -48,7 +67,7 @@ function syncControls() {
 }
 
 function render() {
-  result = calculateGHK(parameters);
+  result = calculateExperimentState();
   for (const input of document.querySelectorAll('input[data-kind="concentration"]')) {
     document.querySelector(`[data-output="${input.dataset.ion}-${input.dataset.side}"]`).textContent = `${Number(input.value).toFixed(1)} mM`;
   }
@@ -61,6 +80,9 @@ function render() {
   }
   const temperatureC = parameters.temperatureK - 273.15;
   document.querySelector('#temperature-output').textContent = `${temperatureC.toFixed(1)} °C`;
+  status.textContent = result.neutralInitial
+    ? 'No permeable ions. The GHK equation is undefined; this experiment uses 0 mV as the neutral initial condition.'
+    : '';
   updateReferences();
 }
 

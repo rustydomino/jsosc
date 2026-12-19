@@ -107,8 +107,10 @@ When the total is greater than zero, the three displayed shares sum to 100%.
 The labels will identify them as shares of total permeability so they are not
 mistaken for absolute permeability measurements. When all three settings are
 zero, the shares are undefined and the interface will report **No permeable
-ions** as a distinct edge case. The GHK equation remains undefined in that
-state; any neutral initial-potential behavior belongs to the experiment layer.
+ions** as a distinct edge case. The GHK browser experiment handles this state
+at the experiment layer by using its neutral initial condition of 0 mV and
+showing an explanation. The pure GHK equation remains undefined in this
+state.
 
 The GHK model is a steady-state calculation. It changes immediately when its
 parameters change; it does not model the time required for a membrane to
