@@ -191,12 +191,13 @@ timeline events with `addEvent()`. The recorder retains its own in-memory
 history, so clearing or changing the live scope does not erase a recording.
 
 The recorder panel provides a paper-style trace, recording status, manual
-horizontal navigation while paused, a return-to-live control and CSV export.
-Recording pause does not pause or rewind the simulation clock; gaps in capture
-remain blank on the paper. The recorder does not yet replace the live scope
-display during playback. CSV uses a long, channel-oriented format so future
-recordings can contain voltage, current and other channels without changing
-the data contract. IndexedDB persistence and experiment replay are future work.
+horizontal navigation while paused, CSV export and PNG export of the visible
+paper window. Resuming recording returns the paper to the live edge. Recording
+pause does not pause or rewind the simulation clock; gaps in capture remain
+blank on the paper. The recorder does not replace the live scope display during
+playback. CSV uses a long, channel-oriented format so future recordings can
+contain voltage, current and other channels without changing the data contract.
+Recording persistence and experiment replay are intentionally out of scope.
 
 ### What each scope owns
 

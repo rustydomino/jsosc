@@ -16,13 +16,15 @@ The first implementation will provide:
   and red trace;
 - automatic following of the newest samples while recording;
 - manual horizontal scrolling through the paper while recording is paused;
-- a return-to-live control without changing the live experiment clock; and
+- resuming recording returns the paper to the live edge without changing the
+  live experiment clock;
 - CSV export containing samples and event rows, merged in chronological order.
   When a sample and event share a timestamp, sample rows appear first.
+- PNG export of the currently visible paper window.
 
-IndexedDB persistence, replaying the experiment itself, and image export are
-later v0.5 work. The first slice does not silently write files or require a
-server: CSV export uses the browser's normal download flow.
+The recorder does not persist recordings or replay the experiment itself. It
+does not silently write files or require a server: CSV and PNG exports use the
+browser's normal download flow.
 
 ## Data contract
 

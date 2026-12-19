@@ -104,16 +104,14 @@ plots and choose axes and scales in other tools.
 
 - [x] Retain recordings independently of the scope's display history.
 - [x] Export numerical data as CSV.
-- [ ] Export traces as images.
+- [x] Export the visible paper trace as a PNG image.
 - [x] Annotate parameter changes and other experimental events.
-- [ ] Replay recorded signals.
-- [ ] Save and restore experiment configurations.
 
 The first recorder slice is defined in [RECORDER.md](RECORDER.md). It provides
 an in-memory multi-channel timeline, generic event markers, a paper-style trace
-with paused horizontal navigation and CSV export. IndexedDB persistence,
-displaying an earlier recording segment in the live scope and replaying
-recorded signals remain future work.
+with paused horizontal navigation, CSV export and PNG export of the visible
+paper window. Recording persistence and replay are intentionally out of scope;
+future experiment modules may define their own setup-saving needs.
 
 ## v0.6 — Virtual laboratory instruments
 

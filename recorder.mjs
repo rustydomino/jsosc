@@ -139,6 +139,7 @@ if (typeof HTMLElement !== 'undefined') {
             </button>
             <button id="clear" type="button">Clear</button>
             <button id="export" type="button">Export CSV</button>
+            <button id="export-image" type="button">Export PNG</button>
           </div>
           <div class="paper-wrap">
             <canvas id="paper" tabindex="0" aria-label="Chart recorder. Pause recording to scroll through the paper."></canvas>
@@ -164,6 +165,7 @@ if (typeof HTMLElement !== 'undefined') {
       });
       root.querySelector('#clear').addEventListener('click', () => this.clear());
       root.querySelector('#export').addEventListener('click', () => this.#export());
+      root.querySelector('#export-image').addEventListener('click', () => this.#exportImage());
       this.#canvas.addEventListener('pointerdown', event => {
         if (this.#recording) return;
         this.#canvas.setPointerCapture(event.pointerId);
@@ -246,6 +248,18 @@ if (typeof HTMLElement !== 'undefined') {
       link.download = 'jsosc-recording.csv';
       link.click();
       URL.revokeObjectURL(link.href);
+    }
+
+    #exportImage() {
+      if (!this.#session.samples.length || !this.#canvas.width || !this.#canvas.height) return;
+      this.#canvas.toBlob(blob => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'jsosc-paper.png';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }, 'image/png');
     }
 
     #schedule() {

@@ -51,7 +51,7 @@ legend, .controls > label, .readouts label { color: #b3c0d0; font-size: 13px; fo
 .modes input:checked + span { background: #1c3937; color: var(--mint); box-shadow: inset 0 0 0 1px #305952 }
 
 .recorder { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 12px }
-.recorder-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.recorder-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
 .recorder-actions button, .recorder-jump button { height: 32px; padding: 0 8px; font-size: 12px }
 .recorder-actions button { display: flex; align-items: center; justify-content: center; gap: 6px }
 .recorder-actions button svg { width: 15px; height: 15px }
