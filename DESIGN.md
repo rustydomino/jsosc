@@ -124,11 +124,11 @@ The general panel will be titled **Clock and display controls**, with
 The GHK panel will be titled **GHK parameters and calculations** and will
 provide a separate **Restore default parameters** action.
 
-The three independent permeability sliders will share a Linear/Logarithmic
-scale toggle. Changing the scale will preserve the raw numerical values.
-Logarithmic mode will retain an explicit zero/impermeable position so students
-can use single-ion cases. Concentration controls remain linear. The numerical
-permeability readouts will show normalized shares of total permeability. The
+The three independent permeability sliders currently use a logarithmic scale
+from 0.001 to 100, with an explicit zero/impermeable position so students can
+use single-ion cases. A later linear/logarithmic toggle may preserve the raw
+numerical values when changing scale. Concentration controls remain linear.
+The numerical permeability readouts show normalized shares of total permeability. The
 GHK equation and calculated voltage will be visible. Checkboxes will toggle
 labeled Nernst-potential guide lines on the scope; the initial GHK scope range
 includes all three reference potentials.

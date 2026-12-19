@@ -7,6 +7,9 @@ const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#ghk-scope');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
 const MAX_CONCENTRATION = 999;
+const PERMEABILITY_MIN = 0.001;
+const PERMEABILITY_MAX = 100;
+const PERMEABILITY_STEPS = 1000;
 let concentrationMaximum = 200;
 const cloneDefaults = () => ({
   temperatureK: DEFAULT_GHK_PARAMETERS.temperatureK,
@@ -14,6 +17,20 @@ const cloneDefaults = () => ({
     .map(([ion, values]) => [ion, { ...values }])),
   permeabilities: { ...DEFAULT_GHK_PARAMETERS.permeabilities }
 });
+
+function permeabilityToSlider(value) {
+  if (value === 0) return 0;
+  const fraction = (Math.log10(value) - Math.log10(PERMEABILITY_MIN))
+    / (Math.log10(PERMEABILITY_MAX) - Math.log10(PERMEABILITY_MIN));
+  return Math.round(1 + fraction * (PERMEABILITY_STEPS - 1));
+}
+
+function sliderToPermeability(position) {
+  if (position <= 0) return 0;
+  const fraction = (position - 1) / (PERMEABILITY_STEPS - 1);
+  return 10 ** (Math.log10(PERMEABILITY_MIN)
+    + fraction * (Math.log10(PERMEABILITY_MAX) - Math.log10(PERMEABILITY_MIN)));
+}
 
 let parameters = cloneDefaults();
 let result = calculateGHK(parameters);
@@ -67,7 +84,7 @@ function syncControls() {
     input.value = parameters.concentrations[input.dataset.ion][input.dataset.side].toFixed(1);
   }
   for (const input of document.querySelectorAll('input[data-kind="permeability"]')) {
-    input.value = parameters.permeabilities[input.dataset.ion];
+    input.value = permeabilityToSlider(parameters.permeabilities[input.dataset.ion]);
   }
   document.querySelector('#concentration-max').value = concentrationMaximum;
   document.querySelector('#temperature').value = (parameters.temperatureK - 273.15).toFixed(1);
@@ -116,7 +133,7 @@ function updateParameter(input) {
       syncControls();
     }
   } else if (input.dataset.kind === 'permeability') {
-    parameters.permeabilities[input.dataset.ion] = value;
+    parameters.permeabilities[input.dataset.ion] = sliderToPermeability(value);
   } else if (input.id === 'temperature') {
     if (!Number.isFinite(value) || value < 4 || value > 95) {
       syncControls();

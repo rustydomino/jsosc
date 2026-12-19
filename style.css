@@ -40,6 +40,7 @@ jsosc-scope { --plot-height: clamp(193px, calc(46vh - 153px), 410px) }
 .parameter-table { display: grid; gap: 9px }
 .parameter-heading, .parameter-row { display: grid; grid-template-columns: 42px 1fr 1fr 1fr; gap: 16px; align-items: center }
 .parameter-heading { color: var(--muted); font-size: 12px; text-align: center }
+.parameter-heading small { font-size: 10px; font-weight: 500 }
 .parameter-heading span:first-child { text-align: left }
 .parameter-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0 }
 .parameter-cell input[type="range"], .temperature input { width: 100%; accent-color: var(--mint) }

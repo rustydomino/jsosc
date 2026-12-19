@@ -37,24 +37,24 @@
           </legend>
           <div class="parameter-scroll">
           <div class="parameter-table">
-            <div class="parameter-heading"><span>Ion</span><span>Inside (mM)</span><span>Outside (mM)</span><span>Permeability share</span></div>
+            <div class="parameter-heading"><span>Ion</span><span>Inside (mM)</span><span>Outside (mM)</span><span>Permeability share<br><small>(log scale)</small></span></div>
             <div class="parameter-row">
               <span class="ion-label">K<sup>+</sup></span>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="K" data-side="inside" min="0.1" max="200" step="0.1" aria-label="K plus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="K" data-side="inside" min="0.1" max="999" step="0.1" aria-label="K plus inside concentration"></div>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="K" data-side="outside" min="0.1" max="200" step="0.1" aria-label="K plus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="K" data-side="outside" min="0.1" max="999" step="0.1" aria-label="K plus outside concentration"></div>
-              <label class="parameter-cell"><span class="sr-only">P K</span><input type="range" data-kind="permeability" data-ion="K" min="0" max="1" step="0.01"><output data-output="P-K"></output></label>
+              <label class="parameter-cell"><span class="sr-only">P K</span><input type="range" data-kind="permeability" data-ion="K" min="0" max="1000" step="1" aria-label="K plus permeability on a logarithmic scale"><output data-output="P-K"></output></label>
             </div>
             <div class="parameter-row">
               <span class="ion-label">Na<sup>+</sup></span>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Na" data-side="inside" min="0.1" max="200" step="0.1" aria-label="Na plus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Na" data-side="inside" min="0.1" max="999" step="0.1" aria-label="Na plus inside concentration"></div>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Na" data-side="outside" min="0.1" max="200" step="0.1" aria-label="Na plus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Na" data-side="outside" min="0.1" max="999" step="0.1" aria-label="Na plus outside concentration"></div>
-              <label class="parameter-cell"><span class="sr-only">P Na</span><input type="range" data-kind="permeability" data-ion="Na" min="0" max="1" step="0.01"><output data-output="P-Na"></output></label>
+              <label class="parameter-cell"><span class="sr-only">P Na</span><input type="range" data-kind="permeability" data-ion="Na" min="0" max="1000" step="1" aria-label="Na plus permeability on a logarithmic scale"><output data-output="P-Na"></output></label>
             </div>
             <div class="parameter-row">
               <span class="ion-label">Cl<sup>−</sup></span>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Cl" data-side="inside" min="0.1" max="200" step="0.1" aria-label="Cl minus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Cl" data-side="inside" min="0.1" max="999" step="0.1" aria-label="Cl minus inside concentration"></div>
               <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Cl" data-side="outside" min="0.1" max="200" step="0.1" aria-label="Cl minus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Cl" data-side="outside" min="0.1" max="999" step="0.1" aria-label="Cl minus outside concentration"></div>
-              <label class="parameter-cell"><span class="sr-only">P Cl</span><input type="range" data-kind="permeability" data-ion="Cl" min="0" max="1" step="0.01"><output data-output="P-Cl"></output></label>
+              <label class="parameter-cell"><span class="sr-only">P Cl</span><input type="range" data-kind="permeability" data-ion="Cl" min="0" max="1000" step="1" aria-label="Cl minus permeability on a logarithmic scale"><output data-output="P-Cl"></output></label>
             </div>
           </div>
           </div>

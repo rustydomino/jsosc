@@ -80,9 +80,10 @@ The GHK model accepts concentrations in mM, temperature in Kelvin and
 unitless relative permeabilities. All three permeability controls remain
 independent; potassium is a default reference value, not a fixed constant.
 The interface will display each ion's normalized share of total permeability
-without enforcing a sum on the underlying slider settings. It will provide
-linear and logarithmic slider scales, with an explicit zero/impermeable
-position in logarithmic mode. If all three settings are zero, the shares are
+without enforcing a sum on the underlying slider settings. The current GHK
+page uses logarithmic permeability sliders from 0.001 to 100, with an explicit
+zero/impermeable position. A future linear/logarithmic toggle can preserve the
+raw slider values when changing scale. If all three settings are zero, the shares are
 undefined and the interface will report **No permeable ions**. The browser
 experiment uses 0 mV as its neutral initial condition while explaining that
 the GHK equation itself is undefined. Presets will
