@@ -8,11 +8,11 @@ const CHARGES = Object.freeze({ K: 1, Na: 1, Cl: -1 });
 export const DEFAULT_GHK_PARAMETERS = Object.freeze({
   temperatureK: 310.15,
   concentrations: Object.freeze({
-    K: Object.freeze({ inside: 140, outside: 4 }),
-    Na: Object.freeze({ inside: 12, outside: 145 }),
+    K: Object.freeze({ inside: 100, outside: 5 }),
+    Na: Object.freeze({ inside: 15, outside: 150 }),
     Cl: Object.freeze({ inside: 4, outside: 120 })
   }),
-  permeabilities: Object.freeze({ K: 1, Na: 0.04, Cl: 0.45 })
+  permeabilities: Object.freeze({ K: 1, Na: 0.04527, Cl: 0.45 })
 });
 
 function requireFinite(name, value) {

@@ -27,9 +27,9 @@ function parameters(overrides = {}) {
 test('default resting-neuron parameters return GHK and Nernst values in mV', () => {
   const result = calculateGHK(parameters());
 
-  assert.ok(Math.abs(result.voltage - (-75.351)) < 0.001);
-  assert.ok(Math.abs(result.nernst.K - (-95.023)) < 0.001);
-  assert.ok(Math.abs(result.nernst.Na - 66.598) < 0.001);
+  assert.ok(Math.abs(result.voltage - (-64.999)) < 0.001);
+  assert.ok(Math.abs(result.nernst.K - (-80.066)) < 0.001);
+  assert.ok(Math.abs(result.nernst.Na - 61.540) < 0.001);
   assert.ok(Math.abs(result.nernst.Cl - (-90.903)) < 0.001);
 });
 
@@ -50,7 +50,7 @@ test('single-ion GHK cases equal the corresponding Nernst potentials', () => {
 test('multiplying all permeabilities by the same factor leaves GHK voltage unchanged', () => {
   const first = ghkVoltage(parameters());
   const second = ghkVoltage(parameters({
-    permeabilities: { K: 7, Na: 0.28, Cl: 3.15 }
+    permeabilities: { K: 7, Na: 0.31689, Cl: 3.15 }
   }));
   assert.ok(Math.abs(first - second) < 1e-12);
 });

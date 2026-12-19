@@ -17,6 +17,7 @@ export function layout(canvas) {
 }
 
 const number = n => String(+n.toFixed(6)).replace('-', '−');
+const referenceNumber = n => n.toFixed(1).replace('-', '−');
 
 function niceStep(range, divisions) {
   const target = range / divisions;
@@ -94,7 +95,7 @@ function referenceLabel(ctx, reference, value, unit, x, y) {
     offset += ctx.measureText(reference.subscript).width;
   }
   ctx.font = baseFont;
-  ctx.fillText(' = ' + number(value) + ' ' + unit, x + offset + 3, y);
+  ctx.fillText(' = ' + referenceNumber(value) + ' ' + unit, x + offset + 3, y);
 }
 
 function referenceLines(ctx, references, range, y, width, height, unit) {

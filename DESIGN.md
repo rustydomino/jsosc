@@ -87,13 +87,17 @@ VGHK = RT/F · ln(
 Eion = RT/(zF) · ln([ion]out / [ion]in)
 ```
 
-All three permeabilities are editable. The default resting-neuron values are
-`PK = 1.00`, `PNa = 0.04` and `PCl = 0.45`, but potassium is not fixed. A
-common multiplier applied to all three permeabilities has no effect on the
-voltage because only their ratios matter. A permeability may be zero for a
-single-ion demonstration, but all three may not be zero. Chloride uses its
-negative charge in the Nernst equation and its inside/outside terms are
-reversed in the GHK equation.
+All three permeabilities are editable. The default teaching concentrations are
+`K_in/K_out = 100/5 mM` and `Na_in/Na_out = 15/150 mM`; the existing chloride
+values remain `4/120 mM`. The default relative permeabilities are
+`PK = 1.00`, `PNa = 0.04527` and `PCl = 0.45`, which gives approximately
+`−65 mV` at 37 °C while leaving substantial logarithmic-slider headroom for
+increasing sodium permeability. Potassium is not fixed. A common multiplier
+applied to all three permeabilities has no effect on the voltage because only
+their ratios matter. A permeability may be zero for a single-ion
+demonstration, but all three may not be zero. Chloride uses its negative
+charge in the Nernst equation and its inside/outside terms are reversed in
+the GHK equation.
 
 The controls will remain independent; the interface will not force the three
 raw permeability settings to sum to one. Their numerical readouts will show
