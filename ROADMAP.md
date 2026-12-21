@@ -118,7 +118,10 @@ future experiment modules may define their own setup-saving needs.
 - [x] Build a stimulus generator with configurable pulse protocols.
 - [x] Separate waveform implementations behind a shared generator module
   contract and static registry.
-- [ ] Support single-sweep and triggered acquisition.
+- [ ] Support single-sweep and triggered acquisition. Deferred until an
+  evoked-response or paired-pulse experiment needs pre-trigger capture and
+  repeatable trial alignment; manual control is sufficient for the current
+  experiments.
 - [ ] Overlay recordings to compare experimental conditions.
 - [ ] Provide current-clamp and voltage-clamp interfaces.
 
