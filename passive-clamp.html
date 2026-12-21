@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <title>jsosc · Passive membrane and clamp</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19H10L14 8L20 28L24 15L26 19H31" stroke="#0b1919" stroke-width="2.7"/></svg>
+      jsosc <span>Passive membrane and clamp</span>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr-only">Passive membrane and clamp demonstration</h1>
+    <jsosc-controls></jsosc-controls>
+
+    <section class="ghk-panel" aria-labelledby="membrane-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="membrane-title">Passive membrane</h2>
+          <p>A leaky capacitor integrates injected current into membrane voltage.</p>
+          <p id="membrane-status" class="model-status" role="status"></p>
+        </div>
+        <div class="generator-actions">
+          <button id="apply-membrane" class="primary-action" type="button">Apply parameters</button>
+          <button id="reset-membrane" type="button">Reset membrane</button>
+        </div>
+      </div>
+      <form id="membrane-form" class="generator-fields">
+        <label><span class="field-label">Leak reversal (mV)</span><input name="leakReversalMv" type="number" min="-150" max="100" step="0.1" required></label>
+        <label><span class="field-label">Resistance (MΩ)</span><input name="resistanceMOhm" type="number" min="1" max="1000" step="1" required></label>
+        <label><span class="field-label">Capacitance (nF)</span><input name="capacitanceNF" type="number" min="0.001" max="10" step="0.001" required></label>
+        <label><span class="field-label">Initial Vm (mV)</span><input name="initialVoltageMv" type="number" min="-150" max="100" step="0.1" required></label>
+      </form>
+      <div class="model-readouts" aria-label="Passive membrane readouts">
+        <span>Active time constant <b id="tau-readout">—</b></span>
+        <span>Active Vm <b id="vm-readout">—</b></span>
+        <span>Leak current <b id="leak-readout">—</b></span>
+      </div>
+    </section>
+
+    <section class="ghk-panel" aria-labelledby="clamp-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="clamp-title">Virtual clamp</h2>
+          <p>Current clamp injects current; voltage clamp feeds back to hold a target voltage.</p>
+          <p id="clamp-status" class="model-status" role="status"></p>
+        </div>
+        <div class="generator-actions">
+          <button id="start-clamp" class="primary-action" type="button">Start / apply</button>
+          <button id="abort-clamp" type="button">Abort clamp</button>
+        </div>
+      </div>
+      <form id="clamp-form" class="generator-fields clamp-fields current-mode">
+        <label><span class="field-label">Mode</span><select name="mode"><option value="current">Current clamp</option><option value="voltage">Voltage clamp</option></select></label>
+        <label><span class="field-label">Waveform</span><select name="waveform"><option value="pulse">Single pulse</option><option value="train">Pulse train</option></select></label>
+        <label><span class="field-label">Holding (<span data-command-unit>nA</span>)</span><input name="holding" type="number" required></label>
+        <label><span class="field-label">Amplitude (<span data-command-unit>nA</span>)</span><input name="amplitude" type="number" required></label>
+        <label><span class="field-label">Onset (s)</span><input name="onset" type="number" min="0" max="600" step="0.01" required></label>
+        <label><span class="field-label">Duration (s)</span><input name="duration" type="number" min="0.01" max="60" step="0.01" required></label>
+        <label class="train-only"><span class="field-label">Period (s)</span><input name="period" type="number" min="0.02" max="600" step="0.01" required></label>
+        <label class="train-only"><span class="field-label">Repeats</span><input name="repeats" type="number" min="1" max="100" step="1" required></label>
+        <label class="voltage-only"><span class="field-label">Feedback gain (nA/mV)</span><input name="feedbackGainNAperMv" type="number" min="0.0001" max="10" step="0.001" required></label>
+        <label class="voltage-only"><span class="field-label">Current limit (nA)</span><input name="maxCurrentNA" type="number" min="0.01" max="100" step="0.01" required></label>
+      </form>
+      <div class="model-readouts" aria-label="Clamp readouts">
+        <span>Command <b id="command-readout">—</b></span>
+        <span>Injected current <b id="injected-readout">—</b></span>
+        <span>Voltage error <b id="error-readout">—</b></span>
+      </div>
+    </section>
+
+    <div class="instrument-row">
+      <jsosc-scope id="membrane-scope"></jsosc-scope>
+      <jsosc-recorder id="clamp-recorder"></jsosc-recorder>
+    </div>
+  </main>
+  <script type="module" src="passive-clamp-demo.mjs"></script>
+</body>
+</html>

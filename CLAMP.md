@@ -250,3 +250,11 @@ The first clamp slice does not include:
 
 These features can be added when a teaching experiment demonstrates a clear
 need for them.
+
+## Known visual bugs and to-do items
+
+- **Deferred layout issue:** When the pulse-train period is invalid, the inline
+  validation message increases that field's height and the Period control no
+  longer aligns with the neighboring controls. Keep the validation feedback,
+  but revisit the clamp form layout in a later visual pass so error text does
+  not make one field shift relative to the others.
