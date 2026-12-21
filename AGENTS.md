@@ -52,6 +52,12 @@ A wrap-up request alone does not authorize a commit. Wait for explicit approval.
 
 - Run `node --test` from the repository root before committing. Report any
   failures or checks that could not run.
+- If the only repository changes are documentation-only changes that cannot
+  affect runtime behavior, do not run the full regression test suite before
+  committing. Documentation-specific checks may still be run when relevant.
+  If documentation changes include executable examples, generated files,
+  configuration, schemas, or anything consumed by tests or build tooling, run
+  the appropriate tests.
 - For visual or interaction changes, check the affected behavior in a browser.
   Start the demo server only when needed. Reuse it if already running for
   this project. Otherwise, run `python3 -m http.server 8765 --bind 127.0.0.1`
