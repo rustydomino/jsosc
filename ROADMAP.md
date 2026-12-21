@@ -63,6 +63,15 @@ chart recorder could provide a continuous record for inspection.
 CSV export will also let students practice plotting
 and analyzing their own data with other tools.
 
+### Future display controls
+
+The current scope uses a small set of preset vertical ranges. Revisit this
+when experiments need more precise visual scaling.
+
+- [ ] Allow users to enter custom upper and lower y-axis bounds directly in
+  the oscilloscope instead of choosing from a dropdown. Assess whether the
+  recorder's channel ranges should expose the same manual controls.
+
 ## v0.4 — First physiological experiment
 
 Students should be able to change a parameter in the Goldman–Hodgkin–Katz
