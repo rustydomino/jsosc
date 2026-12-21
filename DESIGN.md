@@ -14,6 +14,14 @@ Small mobile devices are not a primary design or testing target. Existing
 responsive layouts and basic touch interactions remain available, but further
 touch refinements are deferred.
 
+## Page branding
+
+Every experiment page places the jsosc brand in the upper-left corner. The
+brand mark and page name are one link to the jsosc project repository on
+GitHub (`https://github.com/rustydomino/jsosc`). The link opens in a new tab so
+students can inspect the project without losing their experiment state. New
+pages should preserve this placement, visual treatment and accessible label.
+
 ## How the parts fit together
 
 The experiment connects the instruments. For each tick, it calculates both
