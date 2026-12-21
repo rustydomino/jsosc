@@ -143,6 +143,12 @@ numerical instability and keeps the response independent of screen refresh or
 clock speed. A general Euler or Runge–Kutta integrator can be introduced later
 for Hodgkin–Huxley and other active models.
 
+The model also provides `currentForVoltageStep({ timeSeconds,
+targetVoltageMv })`. It returns the constant injected current that will move
+the membrane exactly to the requested target over the next interval. The
+virtual voltage clamp uses this adapter for its ideal first version; the model
+still receives the resulting current through its ordinary `step()` method.
+
 ## Parameter controls
 
 The membrane controls should be separate from the clamp controls:

@@ -88,6 +88,22 @@ export function createPassiveMembrane(options = {}) {
       return snapshot(0);
     },
 
+    // Return the constant current that will move the membrane exactly to a
+    // target voltage over the next interval. This is the ideal voltage-clamp
+    // adapter for the passive RC model; a zero-length interval cannot change
+    // voltage, so it contributes no current.
+    currentForVoltageStep({ timeSeconds: nextTime, targetVoltageMv }) {
+      requireTime(nextTime);
+      finite('targetVoltageMv', targetVoltageMv);
+      const dt = nextTime - timeSeconds;
+      if (dt === 0) return 0;
+      const tau = timeConstantSeconds(active);
+      const decay = Math.exp(-dt / tau);
+      return (targetVoltageMv - active.leakReversalMv
+        - decay * (voltageMv - active.leakReversalMv))
+        / (active.resistanceMOhm * (1 - decay));
+    },
+
     // Treat the supplied current as constant over the interval since the last
     // timestamp. The exact RC transition is stable for any nonnegative dt.
     step({ timeSeconds: nextTime, injectedCurrentNA = 0 }) {

@@ -49,7 +49,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="clamp-title">Virtual clamp</h2>
-          <p>Current clamp injects current; voltage clamp feeds back to hold a target voltage.</p>
+          <p>Current clamp injects current; ideal voltage clamp calculates the current needed to reach its target.</p>
           <p id="clamp-status" class="model-status" role="status"></p>
         </div>
         <div class="generator-actions">
@@ -66,7 +66,6 @@
         <label><span class="field-label">Duration (s)</span><input name="duration" type="number" min="0.01" max="60" step="0.01" required></label>
         <label class="train-only"><span class="field-label">Period (s)</span><input name="period" type="number" min="0.02" max="600" step="0.01" required></label>
         <label class="train-only"><span class="field-label">Repeats</span><input name="repeats" type="number" min="1" max="100" step="1" required></label>
-        <label class="voltage-only"><span class="field-label">Feedback gain (nA/mV)</span><input name="feedbackGainNAperMv" type="number" min="0.0001" max="10" step="0.001" required></label>
         <label class="voltage-only"><span class="field-label">Current limit (nA)</span><input name="maxCurrentNA" type="number" min="0.01" max="100" step="0.01" required></label>
       </form>
       <div class="model-readouts" aria-label="Clamp readouts">

@@ -12,7 +12,6 @@ export const CLAMP_DEFAULTS = Object.freeze({
   period: 2,
   repeats: 1,
   waveform: 'pulse',
-  feedbackGainNAperMv: 0.02,
   maxCurrentNA: 5,
   enabled: true
 });
@@ -48,7 +47,6 @@ function validate(parameters) {
   if (!Number.isInteger(parameters.repeats) || parameters.repeats < 1) {
     throw new RangeError('repeats must be a positive whole number');
   }
-  positive('feedbackGainNAperMv', parameters.feedbackGainNAperMv);
   positive('maxCurrentNA', parameters.maxCurrentNA);
   if (typeof parameters.waveform !== 'string' || typeof parameters.enabled !== 'boolean') {
     throw new RangeError('waveform and enabled settings are required');
@@ -141,7 +139,7 @@ export function createClamp(options = {}) {
 
     commandAt,
 
-    step({ timeSeconds, membraneVoltageMv }) {
+    step({ timeSeconds, membraneVoltageMv, voltageClampCurrent }) {
       time(timeSeconds);
       finite('membraneVoltageMv', membraneVoltageMv);
       const settings = activeOrDraft();
@@ -164,7 +162,15 @@ export function createClamp(options = {}) {
       }
 
       const voltageErrorMv = command - membraneVoltageMv;
-      const requestedCurrentNA = voltageErrorMv * settings.feedbackGainNAperMv;
+      if (typeof voltageClampCurrent !== 'function') {
+        throw new RangeError('Voltage clamp requires a membrane current solver');
+      }
+      const requestedCurrentNA = voltageClampCurrent({
+        timeSeconds,
+        targetVoltageMv: command,
+        membraneVoltageMv
+      });
+      finite('voltageClampCurrent', requestedCurrentNA);
       const injectedCurrentNA = Math.max(-settings.maxCurrentNA,
         Math.min(settings.maxCurrentNA, requestedCurrentNA));
       return result({

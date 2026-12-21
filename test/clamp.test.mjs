@@ -10,17 +10,27 @@ test('current clamp is inactive until explicitly started', () => {
   assert.equal(clamp.step({ timeSeconds: 1, membraneVoltageMv: -65 }).injectedCurrentNA, 0);
 });
 
-test('voltage clamp converts voltage error into bounded feedback current', () => {
+test('voltage clamp uses a membrane solver and bounds its current', () => {
   const clamp = createClamp({
     mode: 'voltage', holding: -65, amplitude: 20, onset: 0, duration: 1,
-    feedbackGainNAperMv: 0.02, maxCurrentNA: 0.25
+    maxCurrentNA: 0.25
   });
   clamp.start(0);
-  const state = clamp.step({ timeSeconds: 0, membraneVoltageMv: -65 });
+  const state = clamp.step({
+    timeSeconds: 0,
+    membraneVoltageMv: -65,
+    voltageClampCurrent: () => 1
+  });
   assert.equal(state.targetVoltageMv, -45);
   assert.equal(state.voltageErrorMv, 20);
   assert.equal(state.injectedCurrentNA, 0.25);
   assert.equal(state.saturated, true);
+});
+
+test('active voltage clamp rejects a missing membrane solver', () => {
+  const clamp = createClamp({ mode: 'voltage', onset: 0, duration: 1 });
+  clamp.start(0);
+  assert.throws(() => clamp.step({ timeSeconds: 0.1, membraneVoltageMv: -65 }), RangeError);
 });
 
 test('editing a clamp protocol does not alter the active run', () => {

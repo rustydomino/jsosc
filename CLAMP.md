@@ -95,9 +95,12 @@ Primary values:
 - clamp current, `nA`;
 - voltage error, `mV`.
 
-The first voltage clamp will be idealized and corrected once per simulation
-tick. A later version may model finite feedback gain, response lag, current
-limits, series resistance, and clamp error.
+The first voltage clamp is idealized and corrected once per simulation tick.
+The host supplies a membrane-specific one-step current solver, allowing the
+clamp to calculate the current that reaches the target on the next tick. The
+current limit remains visible so students can see when an ideal clamp cannot
+deliver enough current. A later version may model finite feedback gain,
+response lag, series resistance, and clamp error.
 
 ## Proposed model contract
 
@@ -136,9 +139,23 @@ example:
 }
 ```
 
-The host experiment supplies the result to the membrane model and then sends
-the resulting values to scopes and recorder channels. The clamp must not
-assume a particular membrane model implementation.
+For voltage clamp, the host supplies a membrane-specific solver to the step
+operation. This keeps the clamp independent of the membrane equation while
+allowing the passive RC model to provide an exact one-step current:
+
+```js
+clamp.step({
+  timeSeconds,
+  membraneVoltageMv,
+  voltageClampCurrent: ({ timeSeconds, targetVoltageMv }) =>
+    membrane.currentForVoltageStep({ timeSeconds, targetVoltageMv })
+});
+```
+
+The host supplies the result to the membrane model and then sends the
+resulting values to scopes and recorder channels. The clamp must not assume a
+particular membrane model implementation; a model that cannot provide a
+one-step solver is not yet suitable for the ideal voltage-clamp mode.
 
 ## Control-panel specification
 

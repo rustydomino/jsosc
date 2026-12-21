@@ -124,7 +124,6 @@ function clampParameters() {
     duration: Number(data.get('duration')),
     period: Number(data.get('period')),
     repeats: Number(data.get('repeats')),
-    feedbackGainNAperMv: Number(data.get('feedbackGainNAperMv')),
     maxCurrentNA: Number(data.get('maxCurrentNA')),
     enabled: true
   };
@@ -177,7 +176,6 @@ function markClampValidationError(error) {
   }
   if (message.includes('Onset must be')) markClampFieldInvalid('onset', 'Onset must be nonnegative.');
   else if (message.includes('duration')) markClampFieldInvalid('duration', 'Duration must be positive.');
-  else if (message.includes('feedbackGainNAperMv')) markClampFieldInvalid('feedbackGainNAperMv', 'Feedback gain must be greater than zero.');
   else if (message.includes('maxCurrentNA')) markClampFieldInvalid('maxCurrentNA', 'Current limit must be greater than zero.');
 }
 
@@ -237,7 +235,11 @@ function onTick(timeSeconds) {
   currentTime = timeSeconds;
   const clampResult = clamp.step({
     timeSeconds,
-    membraneVoltageMv: membrane.voltageMv
+    membraneVoltageMv: membrane.voltageMv,
+    voltageClampCurrent: ({ timeSeconds: targetTime, targetVoltageMv }) => membrane.currentForVoltageStep({
+      timeSeconds: targetTime,
+      targetVoltageMv
+    })
   });
   const membraneResult = membrane.step({
     timeSeconds,

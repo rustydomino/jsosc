@@ -28,6 +28,15 @@ test('constant current has the expected steady-state voltage', () => {
   assert.ok(Math.abs(state.leakCurrentNA - 0.5) < 1e-12);
 });
 
+test('passive membrane solves the ideal current for a target voltage step', () => {
+  const membrane = createPassiveMembrane();
+  membrane.reset({ timeSeconds: 0 });
+  const current = membrane.currentForVoltageStep({ timeSeconds: 0.01, targetVoltageMv: -45 });
+  const state = membrane.step({ timeSeconds: 0.01, injectedCurrentNA: current });
+  assert.ok(Math.abs(current - 0.316395) < 1e-5);
+  assert.ok(Math.abs(state.voltageMv - (-45)) < 1e-12);
+});
+
 test('configuration changes stay pending until applied', () => {
   const membrane = createPassiveMembrane();
   membrane.configure({ resistanceMOhm: 200 });
