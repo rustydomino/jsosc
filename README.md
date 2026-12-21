@@ -125,6 +125,21 @@ relative permeabilities. The default values represent an illustrative resting
 neuron. The GHK page includes basic concentration, permeability and temperature
 controls, a live GHK scope readout and optional Nernst-potential guide lines.
 
+## Signal generator
+
+Open the [signal-generator demo](signal-generator.html) to try the v0.6
+rectangular pulse generator. It uses the shared experiment clock and displays
+the generated output on one scope. The generator starts idle; **Start / apply**
+begins a user-triggered protocol, while **Abort stimulus** returns subsequent
+samples to baseline. Editing controls prepares a pending protocol and does not
+change a run that is already active.
+
+The experiment-specific output metadata, defaults and field limits live in
+[signal-generator-config.mjs](signal-generator-config.mjs). The generator
+model remains independent of the scope and recorder, so a future experiment can
+configure the same model to produce current, voltage or another physical
+quantity before connecting it to a physiological model.
+
 ## Tests
 
 Run `node --test` with a recent Node.js version. [DESIGN.md](DESIGN.md)

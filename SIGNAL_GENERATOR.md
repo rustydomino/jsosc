@@ -21,9 +21,9 @@ The first implementation will support:
 - a single rectangular pulse;
 - a repeated rectangular pulse train;
 - pulse amplitude, onset, duration, period and repeat-count controls;
-- an enable/disable control;
+- user-triggered Start / apply and Abort stimulus controls;
 - live display of the generated signal on one existing `jsosc-scope`;
-- timestamped stimulus events for the recorder when recording is connected.
+- recorder event forwarding remains a follow-up integration.
 
 The initial demonstration may use a signal-generator output directly as the
 scope trace. Later experiments can place a physiological model between the
@@ -62,6 +62,36 @@ generated value goes.
 This separation keeps the same generator usable with a scope, recorder,
 passive membrane model or future clamp model.
 
+### Configuration and protocol lifecycle
+
+The experiment supplies an importable configuration object. The current
+demonstration uses [signal-generator-config.mjs](signal-generator-config.mjs)
+to define the output label, physical quantity, unit, teaching defaults and
+control limits:
+
+```js
+{
+  output: { label: 'Stimulus', quantity: 'voltage', unit: 'mV' },
+  defaults: { waveform: 'pulse', baseline: 0, amplitude: 20, onset: 1,
+    duration: 1, period: 2, repeats: 3 },
+  limits: { amplitude: { min: -100, max: 100, step: 0.1 } }
+}
+```
+
+The model is unit agnostic. The host uses the output metadata when configuring
+the scope and labels; a receiving physiological model can use the same
+metadata as its input contract. The unit is experiment configuration, not a
+student-selected conversion.
+
+The generator keeps a draft protocol and an active protocol snapshot. Editing
+a control changes the draft and shows a pending-change message. **Start /
+apply** snapshots the draft and begins a run with onset measured from that
+start time. **Abort stimulus** stops the active run immediately; subsequent
+samples return to the active baseline. Resetting experiment time also leaves
+the generator idle, so a stimulus is never fired without an explicit Start /
+apply action. The clock can continue sampling baseline values while the
+generator is idle.
+
 ## Parameters and units
 
 The first UI should expose clearly labeled numeric controls for:
@@ -77,11 +107,14 @@ The first UI should expose clearly labeled numeric controls for:
 | Duration | Length of one pulse in seconds | `1 s` |
 | Period | Start-to-start spacing for a train | Required only for pulse trains; greater than duration |
 | Repeats | Number of pulses | `1` for a single pulse |
-| Enabled | Whether the generator contributes its output | Enabled by default |
+| Start / apply | Snapshot the edited protocol and begin a run | Idle until clicked |
+| Abort stimulus | Stop the active run and return to baseline | Disabled while idle |
 
 The exact default values are teaching-demo choices and may be adjusted during
 implementation. Times are always stored and exchanged in seconds. Controls
-must display units and reject non-finite or physically nonsensical values.
+must display the configured unit and reject non-finite or physically
+nonsensical values. Configuration limits supply the HTML field bounds; the
+model still validates values independently of the DOM.
 
 The waveform definition is:
 
@@ -92,10 +125,8 @@ baseline                                      after each pulse or repeat limit
 ```
 
 At a pulse boundary, use a documented half-open interval (`start ≤ t < end`)
-so that a sample belongs to exactly one state. A disabled generator should
-return its configured baseline or a clearly documented neutral value; the
-first version should choose one behavior and label it in the UI rather than
-silently producing a missing sample.
+so that a sample belongs to exactly one state. An idle or aborted generator
+returns its configured baseline rather than a missing sample.
 
 ## Events and recording
 
@@ -159,6 +190,11 @@ The first version is complete when:
 6. The model has automated tests for baseline, pulse boundaries, repeated
    pulses, disabled output and invalid parameters.
 7. The generator remains usable without importing the scope or recorder.
+
+The browser demonstration currently covers the static page, shared-clock
+sampling, baseline and pulse display, config-driven controls, pending edits,
+user-triggered starts and aborts. Automated generator-specific tests and
+recorder event forwarding remain to be added.
 
 ## Future extension path
 

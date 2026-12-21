@@ -2,6 +2,7 @@ import './controls.mjs';
 import './scope.mjs';
 import { createClock } from './clock.mjs';
 import { createGenerator } from './generator.mjs';
+import { signalGeneratorConfig as config } from './signal-generator-config.mjs';
 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#stimulus');
@@ -11,10 +12,23 @@ const startButton = document.querySelector('#start-stimulus');
 const abortButton = document.querySelector('#abort-stimulus');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
 panel.configure(settings);
-scope.configure({ ...settings, name: 'Stimulus', color: '#5ce9bd', unit: 'mV', ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
-const generator = createGenerator();
+scope.configure({ ...settings, name: config.output.label, color: '#5ce9bd', unit: config.output.unit, ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
+const generator = createGenerator(config.defaults);
 let currentTime = 0;
 let validDraft = true;
+
+function applyConfigToForm() {
+  for (const [name, value] of Object.entries(config.defaults)) {
+    const control = form.elements[name];
+    if (control) control.value = value;
+  }
+  for (const [name, rules] of Object.entries(config.limits)) {
+    const control = form.elements[name];
+    if (!control) continue;
+    for (const [attribute, value] of Object.entries(rules)) control.setAttribute(attribute, value);
+  }
+  for (const unit of form.querySelectorAll('[data-output-unit]')) unit.textContent = config.output.unit;
+}
 
 function params() {
   const data = new FormData(form);
@@ -45,6 +59,7 @@ function updateDraft() {
 
 form.addEventListener('input', updateDraft);
 form.addEventListener('change', updateDraft);
+applyConfigToForm();
 updateDraft();
 
 const clock = createClock({ rate: settings.rate, initialSeconds: settings.initialWindow, onTick(t) {

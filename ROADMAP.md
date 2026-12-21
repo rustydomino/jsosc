@@ -115,7 +115,7 @@ future experiment modules may define their own setup-saving needs.
 
 ## v0.6 — Virtual laboratory instruments
 
-- [ ] Build a stimulus generator with configurable pulse protocols.
+- [x] Build a stimulus generator with configurable pulse protocols.
 - [ ] Support single-sweep and triggered acquisition.
 - [ ] Overlay recordings to compare experimental conditions.
 - [ ] Provide current-clamp and voltage-clamp interfaces.
