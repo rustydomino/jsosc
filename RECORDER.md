@@ -19,6 +19,8 @@ The first implementation will provide:
 - manual horizontal scrolling through the paper while recording is paused;
 - resuming recording returns the paper to the live edge without changing the
   live experiment clock;
+- aligned paper lanes for multiple channels in one recording, with each lane
+  using its own label, unit, range and trace color;
 - CSV export containing samples and event rows, merged in chronological order.
   When a sample and event share a timestamp, sample rows appear first.
 - PNG export of the currently visible paper window.
@@ -56,6 +58,28 @@ The recorder understands time, channel identity, units and event labels. It
 does not interpret physiology. Experiment modules define event `type`, `source`
 and `data`; future modules may use names such as `stimulus-on`, `clamp-step` or
 `seal-formed` without changing the recorder.
+
+`<jsosc-recorder>` can render several channels from one `RecordingSession` in
+aligned vertical lanes. Configure optional display settings by channel:
+
+```js
+recorder.configure({
+  channels: [
+    { id: 'I', label: 'Injected current', unit: 'nA' },
+    { id: 'V', label: 'Membrane voltage', unit: 'mV' }
+  ],
+  channelRanges: { I: [-2, 2], V: [-100, 50] },
+  channelColors: { I: '#c63131', V: '#2b6cb0' }
+});
+```
+
+The lanes share the horizontal time axis but keep separate vertical scales, so
+channels with different physical units can be compared in time without being
+treated as the same quantity. This view is for channels from one experiment;
+comparing separate experimental conditions remains a student analysis task.
+The [GHK and stimulus recorder demo](ghk-generator.html) is the first integrated
+example: it records calculated membrane voltage and the signal-generator output
+as separate channels.
 
 ## Paper playback behavior
 

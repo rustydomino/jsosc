@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <title>jsosc · GHK and stimulus recorder</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19H10L14 8L20 28L24 15L26 19H31" stroke="#0b1919" stroke-width="2.7"/></svg>
+      jsosc <span>GHK and stimulus recorder</span>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr-only">GHK and signal generator recorder demonstration</h1>
+    <jsosc-controls></jsosc-controls>
+
+    <section class="ghk-panel" aria-labelledby="ghk-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="ghk-title">GHK parameters and calculations</h2>
+          <p>Change a parameter while running to record its effect on membrane voltage.</p>
+          <p id="ghk-status" class="model-status" role="status"></p>
+        </div>
+        <button id="restore-defaults" type="button">Restore defaults</button>
+      </div>
+      <div class="ghk-layout">
+        <fieldset class="ion-parameters">
+          <legend><span>Ion concentrations and relative permeabilities</span></legend>
+          <div class="parameter-scroll">
+            <div class="parameter-table">
+              <div class="parameter-heading"><span>Ion</span><span>Inside (mM)</span><span>Outside (mM)</span><span>Permeability share<br><small>(log scale)</small></span></div>
+              <div class="parameter-row">
+                <span class="ion-label">K<sup>+</sup></span>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="K" data-side="inside" min="0.1" max="200" step="0.1" aria-label="K plus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="K" data-side="inside" min="0.1" max="999" step="0.1" aria-label="K plus inside concentration"></div>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="K" data-side="outside" min="0.1" max="200" step="0.1" aria-label="K plus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="K" data-side="outside" min="0.1" max="999" step="0.1" aria-label="K plus outside concentration"></div>
+                <label class="parameter-cell"><span class="sr-only">P K</span><input type="range" data-kind="permeability" data-ion="K" min="0" max="1000" step="1" aria-label="K plus permeability on a logarithmic scale"><output data-output="P-K"></output></label>
+              </div>
+              <div class="parameter-row">
+                <span class="ion-label">Na<sup>+</sup></span>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Na" data-side="inside" min="0.1" max="200" step="0.1" aria-label="Na plus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Na" data-side="inside" min="0.1" max="999" step="0.1" aria-label="Na plus inside concentration"></div>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Na" data-side="outside" min="0.1" max="200" step="0.1" aria-label="Na plus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Na" data-side="outside" min="0.1" max="999" step="0.1" aria-label="Na plus outside concentration"></div>
+                <label class="parameter-cell"><span class="sr-only">P Na</span><input type="range" data-kind="permeability" data-ion="Na" min="0" max="1000" step="1" aria-label="Na plus permeability on a logarithmic scale"><output data-output="P-Na"></output></label>
+              </div>
+              <div class="parameter-row">
+                <span class="ion-label">Cl<sup>−</sup></span>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Cl" data-side="inside" min="0.1" max="200" step="0.1" aria-label="Cl minus inside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Cl" data-side="inside" min="0.1" max="999" step="0.1" aria-label="Cl minus inside concentration"></div>
+                <div class="parameter-cell"><input type="range" data-kind="concentration" data-role="slider" data-ion="Cl" data-side="outside" min="0.1" max="200" step="0.1" aria-label="Cl minus outside concentration"><input type="number" class="parameter-value" data-kind="concentration" data-role="value" data-ion="Cl" data-side="outside" min="0.1" max="999" step="0.1" aria-label="Cl minus outside concentration"></div>
+                <label class="parameter-cell"><span class="sr-only">P Cl</span><input type="range" data-kind="permeability" data-ion="Cl" min="0" max="1000" step="1" aria-label="Cl minus permeability on a logarithmic scale"><output data-output="P-Cl"></output></label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        <div class="ghk-options">
+          <div class="condition-entries">
+            <label class="condition-entry">Slider maximum <input id="concentration-max" type="number" min="0.1" max="999" step="0.1" value="200" aria-label="Concentration slider maximum"><span>mM</span></label>
+            <label class="condition-entry">Temperature <input id="temperature" type="number" min="4" max="95" step="0.1" aria-label="Temperature in degrees Celsius"><span>°C</span></label>
+          </div>
+          <fieldset class="overlays">
+            <legend>Equilibrium potential overlays</legend>
+            <label><input type="checkbox" data-reference="K"><span>Show E<sub>K</sub></span></label>
+            <label><input type="checkbox" data-reference="Na"><span>Show E<sub>Na</sub></span></label>
+            <label><input type="checkbox" data-reference="Cl"><span>Show E<sub>Cl</sub></span></label>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <div class="instrument-row">
+      <jsosc-scope id="ghk-scope"></jsosc-scope>
+      <jsosc-recorder id="ghk-recorder"></jsosc-recorder>
+    </div>
+
+    <section class="ghk-panel" aria-labelledby="generator-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="generator-title">Stimulus generator</h2>
+          <p>Stimulus output is recorded beside the GHK scope channel.</p>
+          <p id="generator-status" class="model-status" role="status"></p>
+        </div>
+        <div class="generator-actions"><button id="start-stimulus" class="primary-action" type="button">Start / apply</button><button id="abort-stimulus" type="button">Abort stimulus</button></div>
+      </div>
+      <form id="generator-form" class="generator-fields">
+        <label><span class="field-label">Waveform</span><select name="waveform"><option value="pulse">Single pulse</option><option value="train">Pulse train</option></select></label>
+        <label><span class="field-label">Baseline (<span data-output-unit></span>)</span><input name="baseline" type="number" required></label>
+        <label><span class="field-label">Amplitude (<span data-output-unit></span>)</span><input name="amplitude" type="number" required></label>
+        <label><span class="field-label">Onset (s)</span><input name="onset" type="number" required></label>
+        <label><span class="field-label">Duration (s)</span><input name="duration" type="number" required></label>
+        <label class="train-only"><span class="field-label">Period (s)</span><input name="period" type="number" required></label>
+        <label class="train-only"><span class="field-label">Repeats</span><input name="repeats" type="number" required></label>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="ghk-generator-demo.mjs"></script>
+</body>
+</html>

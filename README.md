@@ -140,6 +140,13 @@ model remains independent of the scope and recorder, so a future experiment can
 configure the same model to produce current, voltage or another physical
 quantity before connecting it to a physiological model.
 
+Open the [GHK and stimulus recorder demo](ghk-generator.html) to see the GHK
+voltage and stimulus output in one experiment. The shared clock feeds the GHK
+calculation to the scope and records two independent lanes: `Scope (GHK
+voltage)` and `Stimulus`. Click **Record** on the recorder, then **Start /
+apply** on the stimulus panel. The lanes share a time axis but keep separate
+vertical ranges, units and colors.
+
 ## Tests
 
 Run `node --test` with a recent Node.js version. [DESIGN.md](DESIGN.md)

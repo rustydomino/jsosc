@@ -106,6 +106,8 @@ plots and choose axes and scales in other tools.
 - [x] Export numerical data as CSV.
 - [x] Export the visible paper trace as a PNG image.
 - [x] Annotate parameter changes and other experimental events.
+- [x] Display multiple recorded channels in aligned recorder lanes with
+  independent vertical scales.
 
 The first recorder slice is defined in [RECORDER.md](RECORDER.md). It provides
 an in-memory multi-channel timeline, generic event markers, a paper-style trace
@@ -118,11 +120,14 @@ future experiment modules may define their own setup-saving needs.
 - [x] Build a stimulus generator with configurable pulse protocols.
 - [x] Separate waveform implementations behind a shared generator module
   contract and static registry.
+- [x] Demonstrate GHK voltage and stimulus output as independent recorder
+  channels in a combined browser demo.
 - [ ] Support single-sweep and triggered acquisition. Deferred until an
   evoked-response or paired-pulse experiment needs pre-trigger capture and
   repeatable trial alignment; manual control is sufficient for the current
   experiments.
-- [ ] Overlay recordings to compare experimental conditions.
+- [ ] Overlay recordings to compare experimental conditions. Deferred; export
+  raw recordings for students to align and compare in their own analysis.
 - [ ] Provide current-clamp and voltage-clamp interfaces.
 
 ## v0.7 — Dynamic membrane simulations

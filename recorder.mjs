@@ -1,5 +1,6 @@
 const styles = new URL('./instruments.css', import.meta.url);
 export const MAX_RECORDING_SECONDS = 10 * 60;
+const TRACE_COLORS = ['#c63131', '#2b6cb0', '#1d8a68', '#9b59b6', '#c47a1b'];
 
 function requireTime(time) {
   if (!Number.isFinite(time) || time < 0) throw new RangeError('Expected a nonnegative finite time');
@@ -132,6 +133,8 @@ if (typeof HTMLElement !== 'undefined') {
     #window = 20;
     #range = [-120, 80];
     #channelId = 'V';
+    #channelRanges = new Map();
+    #channelColors = new Map();
     #pending = 0;
 
     constructor() {
@@ -202,13 +205,21 @@ if (typeof HTMLElement !== 'undefined') {
       });
     }
 
-    configure({ channels, rate = 100, window = 20, range = [-120, 80], channelId = channels[0]?.id, recording = false }) {
+    configure({ channels, rate = 100, window = 20, range = [-120, 80], channelId = channels[0]?.id, channelRanges = {}, channelColors = {}, recording = false }) {
       this.#maxSamples = Math.max(1, Math.floor(MAX_RECORDING_SECONDS * rate));
       this.#session = new RecordingSession({ channels, maxSamples: this.#maxSamples });
       this.#rate = rate;
       this.#window = window;
       this.#range = range;
       this.#channelId = channelId;
+      this.#channelRanges = new Map(channels.map(channel => [
+        channel.id,
+        channelRanges[channel.id] ?? channel.range ?? range
+      ]));
+      this.#channelColors = new Map(channels.map((channel, index) => [
+        channel.id,
+        channelColors[channel.id] ?? channel.color ?? TRACE_COLORS[index % TRACE_COLORS.length]
+      ]));
       this.#recording = recording;
       this.#limitReached = false;
       this.#manualStart = null;
@@ -335,21 +346,11 @@ if (typeof HTMLElement !== 'undefined') {
       const plotHeight = Math.max(1, height - top - bottom);
       const start = this.#currentStart();
       const end = start + this.#window;
-      const [min, max] = this.#range;
       const x = time => left + (time - start) / this.#window * plotWidth;
-      const y = value => top + (max - value) / (max - min) * plotHeight;
+      const channels = this.#session.channels;
+      const laneGap = channels.length > 1 ? 16 : 0;
+      const laneHeight = Math.max(1, (plotHeight - laneGap * Math.max(0, channels.length - 1)) / Math.max(1, channels.length));
       ctx.font = '11px ui-monospace, Menlo, Consolas, monospace';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= 4; i++) {
-        const value = min + (max - min) * i / 4;
-        const py = y(value);
-        ctx.strokeStyle = i === 2 ? '#aeb5b5' : '#dfe2dc';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(width - right, py); ctx.stroke();
-        ctx.fillStyle = '#4b5555';
-        ctx.fillText(value.toFixed(0), left - 6, py);
-      }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       for (let i = 0; i <= 4; i++) {
@@ -360,35 +361,54 @@ if (typeof HTMLElement !== 'undefined') {
         ctx.fillStyle = '#4b5555';
         ctx.fillText(time.toFixed(1), px, height - bottom + 7);
       }
-      ctx.strokeStyle = '#697171';
-      ctx.strokeRect(left + 0.5, top + 0.5, plotWidth, plotHeight);
-      ctx.fillStyle = '#4b5555';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(this.#session.channels[0]?.unit ?? '', left, 1);
-
       const first = Math.max(0, this.#session.firstSampleAtOrAfter(start) - 1);
       const gapLimit = 1.5 / this.#rate;
-      let drawing = false;
-      let previousTime;
-      ctx.beginPath();
-      for (let index = first; index < this.#session.sampleCount; index++) {
-        const time = this.#session.sampleTime(index);
-        if (time > end) break;
-        const value = this.#session.sampleValue(index, this.#channelId);
-        if (!Number.isFinite(value)) { drawing = false; continue; }
-        if (previousTime != null && time - previousTime > gapLimit) drawing = false;
-        const px = x(time), py = y(value);
-        if (!drawing) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-        drawing = true;
-        previousTime = time;
+      for (let channelIndex = 0; channelIndex < channels.length; channelIndex++) {
+        const channel = channels[channelIndex];
+        const laneTop = top + channelIndex * (laneHeight + laneGap);
+        const [min, max] = this.#channelRanges.get(channel.id) ?? this.#range;
+        const y = value => laneTop + (max - value) / (max - min) * laneHeight;
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const value = min + (max - min) * i / 4;
+          const py = y(value);
+          ctx.strokeStyle = i === 2 ? '#aeb5b5' : '#dfe2dc';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(width - right, py); ctx.stroke();
+          ctx.fillStyle = '#4b5555';
+          ctx.fillText(value.toFixed(0), left - 6, py);
+        }
+
+        ctx.strokeStyle = '#697171';
+        ctx.strokeRect(left + 0.5, laneTop + 0.5, plotWidth, laneHeight);
+        ctx.fillStyle = '#4b5555';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(channel.unit ? `${channel.label} (${channel.unit})` : channel.label, left + 4, laneTop + 2);
+
+        let drawing = false;
+        let previousTime;
+        ctx.beginPath();
+        for (let index = first; index < this.#session.sampleCount; index++) {
+          const time = this.#session.sampleTime(index);
+          if (time > end) break;
+          const value = this.#session.sampleValue(index, channel.id);
+          if (!Number.isFinite(value)) { drawing = false; continue; }
+          if (previousTime != null && time - previousTime > gapLimit) drawing = false;
+          const px = x(time), py = y(value);
+          if (!drawing) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          drawing = true;
+          previousTime = time;
+        }
+        ctx.strokeStyle = this.#channelColors.get(channel.id) ?? TRACE_COLORS[channelIndex % TRACE_COLORS.length];
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
       }
-      ctx.strokeStyle = '#c63131';
-      ctx.lineWidth = 2;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.stroke();
     }
   }
 

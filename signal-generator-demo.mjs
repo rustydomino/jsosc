@@ -15,13 +15,18 @@ const startButton = document.querySelector('#start-stimulus');
 const abortButton = document.querySelector('#abort-stimulus');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
 panel.configure(settings);
-scope.configure({ ...settings, name: config.output.label, color: '#5ce9bd', unit: config.output.unit, ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
+scope.configure({ ...settings, name: 'Scope', detail: config.output.label, color: '#5ce9bd', unit: config.output.unit, ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
 recorder.configure({
-  channels: [{ id: 'stimulus', label: config.output.label, unit: config.output.unit }],
+  channels: [
+    { id: 'scope', label: 'Scope', unit: config.output.unit },
+    { id: 'stimulus', label: config.output.label, unit: config.output.unit }
+  ],
   rate: settings.rate,
   window: settings.initialWindow,
   range: [-100, 100],
-  channelId: 'stimulus'
+  channelRanges: { scope: [-100, 100], stimulus: [-100, 100] },
+  channelColors: { scope: '#5ce9bd', stimulus: '#c63131' },
+  channelId: 'scope'
 });
 const generator = createGenerator(config.defaults);
 let currentTime = 0;
@@ -111,7 +116,7 @@ const clock = createClock({ rate: settings.rate, initialSeconds: settings.initia
   currentTime = t;
   const value = generator.valueAt(t);
   scope.addSample(t, value);
-  recorder.addSample(t, { stimulus: value });
+  recorder.addSample(t, { scope: value, stimulus: value });
   recordGeneratorEvents(t);
   panel.time = t;
   renderStatus();
