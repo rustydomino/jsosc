@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <title>jsosc · Generator control mockup</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19H10L14 8L20 28L24 15L26 19H31" stroke="#0b1919" stroke-width="2.7"/></svg>
+      jsosc <span>Generator control mockup</span>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr-only">Reusable signal generator control mockup</h1>
+    <section class="ghk-panel generator-mockup" aria-labelledby="generator-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Experiment instrument</p>
+          <h2 id="generator-title">Stimulus generator</h2>
+          <p>Set a predictable input for the experiment. The host chooses the output name and unit.</p>
+        </div>
+        <div class="generator-actions"><button class="primary-action" type="button">Start / apply</button><button type="button">Abort stimulus</button></div>
+      </div>
+
+      <div class="generator-identity">
+        <label>Output label<input type="text" value="Injected current"></label>
+        <label>Unit<select><option selected>nA</option><option>mV</option></select></label>
+        <div class="connection-status"><span class="status-dot"></span><span>Connected to <b>Passive membrane</b></span></div>
+      </div>
+
+      <fieldset class="generator-protocol">
+        <legend>Pulse protocol</legend>
+        <div class="generator-fields train-mode">
+          <label>Waveform<select><option>Single pulse</option><option selected>Pulse train</option></select></label>
+          <label>Baseline (nA)<input type="number" value="0" step="any"></label>
+          <label>Amplitude (nA)<input type="number" value="1" step="any"></label>
+          <label>Onset (s)<input type="number" value="1" min="0" step="any"></label>
+          <label>Duration (s)<input type="number" value="1" min="0.01" step="any"></label>
+          <label>Period (s)<input type="number" value="5" min="0.02" step="any"></label>
+          <label>Repeats<input type="number" value="3" min="1" step="1"></label>
+        </div>
+      </fieldset>
+
+      <div class="generator-summary" aria-label="Protocol summary">
+        <span class="summary-swatch"></span>
+        <span><b>0 nA</b> baseline → <b>1 nA</b> for 1 s, starting at 1 s</span>
+        <span class="summary-repeat">3 pulses · every 5 s</span>
+      </div>
+      <p class="generator-help">Times are in seconds. The unit is supplied by the experiment so this same control can produce nA for current injection or mV for a voltage command.</p>
+    </section>
+  </main>
+</body>
+</html>

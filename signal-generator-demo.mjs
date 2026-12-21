@@ -1,0 +1,83 @@
+import './controls.mjs';
+import './scope.mjs';
+import { createClock } from './clock.mjs';
+import { createGenerator } from './generator.mjs';
+
+const panel = document.querySelector('jsosc-controls');
+const scope = document.querySelector('#stimulus');
+const status = document.querySelector('#generator-status');
+const form = document.querySelector('#generator-form');
+const startButton = document.querySelector('#start-stimulus');
+const abortButton = document.querySelector('#abort-stimulus');
+const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
+panel.configure(settings);
+scope.configure({ ...settings, name: 'Stimulus', color: '#5ce9bd', unit: 'mV', ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
+const generator = createGenerator();
+let currentTime = 0;
+let validDraft = true;
+
+function params() {
+  const data = new FormData(form);
+  return { waveform: data.get('waveform'), baseline: Number(data.get('baseline')), amplitude: Number(data.get('amplitude')), onset: Number(data.get('onset')), duration: Number(data.get('duration')), period: Number(data.get('period')), repeats: Number(data.get('repeats')) };
+}
+
+function renderStatus(message) {
+  if (message) status.textContent = message;
+  else if (!validDraft) status.textContent = 'Fix the highlighted setting before starting a new protocol.';
+  else if (generator.pending) status.textContent = 'Changes pending — press Start / apply to use them.';
+  else if (generator.state === 'running') status.textContent = 'Running the active protocol.';
+  else if (generator.state === 'complete') status.textContent = 'Protocol complete. Start / apply begins a new protocol.';
+  else status.textContent = 'Stimulus stopped. Start / apply to begin a protocol.';
+  abortButton.disabled = generator.state !== 'running';
+}
+
+function updateDraft() {
+  form.classList.toggle('train-mode', form.elements.waveform.value === 'train');
+  try {
+    generator.configure(params());
+    validDraft = true;
+    renderStatus();
+  } catch (error) {
+    validDraft = false;
+    renderStatus(error.message);
+  }
+}
+
+form.addEventListener('input', updateDraft);
+form.addEventListener('change', updateDraft);
+updateDraft();
+
+const clock = createClock({ rate: settings.rate, initialSeconds: settings.initialWindow, onTick(t) {
+  currentTime = t;
+  scope.addSample(t, generator.valueAt(t));
+  panel.time = t;
+  renderStatus();
+} });
+
+startButton.addEventListener('click', () => {
+  if (!validDraft) return;
+  generator.start(currentTime);
+  renderStatus();
+});
+abortButton.addEventListener('click', () => {
+  generator.abort(currentTime);
+  renderStatus();
+});
+
+panel.addEventListener('command', ({ detail }) => {
+  if (detail === 'toggle') { if (clock.running) clock.pause(); else clock.resume(); panel.running = clock.running; }
+  else {
+    scope.clear();
+    if (detail === 'reset') {
+      generator.reset(0);
+      currentTime = 0;
+      clock.reset();
+      renderStatus();
+    }
+  }
+});
+panel.addEventListener('speedchange', event => { clock.speed = event.detail; });
+panel.addEventListener('viewchange', event => scope.setView(event.detail));
+clock.resume();
+panel.running = true;
+renderStatus();
