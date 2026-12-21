@@ -1,0 +1,170 @@
+# jsosc signal generator
+
+## Purpose
+
+The signal generator is a reusable virtual input instrument for undergraduate
+neurophysiology experiments. It gives students a visible, predictable way to
+apply a stimulus and observe a response on an existing jsosc scope.
+
+The first version is deliberately small: it generates a single deterministic
+time-dependent signal and sends that signal to one scope. It is a foundation
+for later current-clamp, voltage-clamp and membrane-model experiments, not a
+simulation of the controls or electrical behavior of a physical stimulator.
+
+## v0.6 first slice
+
+The first implementation will support:
+
+- one named output channel;
+- an explicit physical unit for the output, such as `mV` or `nA`;
+- a constant baseline;
+- a single rectangular pulse;
+- a repeated rectangular pulse train;
+- pulse amplitude, onset, duration, period and repeat-count controls;
+- an enable/disable control;
+- live display of the generated signal on one existing `jsosc-scope`;
+- timestamped stimulus events for the recorder when recording is connected.
+
+The initial demonstration may use a signal-generator output directly as the
+scope trace. Later experiments can place a physiological model between the
+generator and the scope, for example:
+
+```text
+shared clock → signal generator → membrane model → scope and recorder
+```
+
+For the first slice, the simpler direct path is intentional:
+
+```text
+shared clock → signal generator → scope
+```
+
+## Architecture
+
+The shared experiment clock remains the only source of experiment time. The
+generator does not run its own timer and does not use animation-frame timing
+to calculate values. On each clock tick, the host experiment asks the
+generator for the value at that timestamp.
+
+The core generator should be a model independent of the DOM and rendering.
+Its central operation is conceptually:
+
+```js
+valueAt(timeSeconds) → numeric output
+```
+
+The model owns waveform calculations and parameter validation. A Web
+Component may own the student-facing controls, but it should communicate
+parameter changes to the host experiment rather than directly controlling a
+scope or clock. The host experiment connects the parts and decides where the
+generated value goes.
+
+This separation keeps the same generator usable with a scope, recorder,
+passive membrane model or future clamp model.
+
+## Parameters and units
+
+The first UI should expose clearly labeled numeric controls for:
+
+| Parameter | Meaning | Initial behavior |
+| --- | --- | --- |
+| Output label | Name shown to students | `Stimulus` |
+| Unit | Physical unit for the output | Explicitly selected/configured by the experiment |
+| Waveform | Baseline, pulse or pulse train | Pulse |
+| Baseline | Output outside the stimulus | `0` in the configured unit |
+| Amplitude | Pulse value relative to baseline | Positive by default; negative values are allowed |
+| Onset | Start time in experiment seconds | `1 s` |
+| Duration | Length of one pulse in seconds | `1 s` |
+| Period | Start-to-start spacing for a train | Required only for pulse trains; greater than duration |
+| Repeats | Number of pulses | `1` for a single pulse |
+| Enabled | Whether the generator contributes its output | Enabled by default |
+
+The exact default values are teaching-demo choices and may be adjusted during
+implementation. Times are always stored and exchanged in seconds. Controls
+must display units and reject non-finite or physically nonsensical values.
+
+The waveform definition is:
+
+```text
+baseline                                      before onset
+baseline + amplitude                         during each pulse
+baseline                                      after each pulse or repeat limit
+```
+
+At a pulse boundary, use a documented half-open interval (`start ≤ t < end`)
+so that a sample belongs to exactly one state. A disabled generator should
+return its configured baseline or a clearly documented neutral value; the
+first version should choose one behavior and label it in the UI rather than
+silently producing a missing sample.
+
+## Events and recording
+
+The generator may report semantic events to the host experiment. The host is
+responsible for forwarding them to `jsosc-recorder`:
+
+- `stimulus-start` when a pulse begins;
+- `stimulus-end` when a pulse ends;
+- `stimulus-repeat` for later pulse starts, if a pulse train is active.
+
+Each event should include the experiment timestamp and enough data to identify
+the protocol, such as waveform, amplitude, duration and repeat index. Event
+names and payloads are part of the module contract, not hard-coded knowledge
+inside the generic recorder. If recording is paused, the generator and clock
+may continue; the recorder simply records no samples or events during that
+pause according to its existing contract.
+
+## UI boundaries
+
+The first control panel should make the protocol understandable at a glance.
+It should show the current waveform and all parameters that affect its timing
+or level. It should not require students to edit JavaScript or understand
+timer callbacks.
+
+The first version does not need to imitate an analog stimulator. It does not
+need trigger knobs, arbitrary waveform drawing, a frequency dial, a separate
+instrument clock, or hardware-style calibration controls. A compact panel
+that works beside the existing scope is preferred.
+
+## Deliberate exclusions
+
+The following are outside the first signal-generator version:
+
+- hardware input or output, Web Serial, USB or device permissions;
+- arbitrary user-entered JavaScript functions;
+- noise, jitter or stochastic waveforms;
+- multi-channel output;
+- closed-loop or feedback-controlled stimulation;
+- triggered acquisition and single-sweep capture;
+- current-clamp or voltage-clamp feedback;
+- synaptic kinetics and conductance-based channel models;
+- automatic saving of generator settings;
+- overlay averaging or comparison of multiple sweeps.
+
+These exclusions keep the first implementation useful for testing the
+instrument connection without prematurely deciding the architecture of later
+physiological models.
+
+## Acceptance criteria
+
+The first version is complete when:
+
+1. A static web server can open a signal-generator demonstration without a
+   build step.
+2. The shared clock drives the generated trace, and pausing the clock freezes
+   both the displayed signal and experiment time.
+3. The scope displays the baseline and pulse protocol with correct timestamps.
+4. Changing a valid control changes subsequent generated values without
+   corrupting earlier scope history.
+5. Invalid values are rejected with a visible, student-readable message.
+6. The model has automated tests for baseline, pulse boundaries, repeated
+   pulses, disabled output and invalid parameters.
+7. The generator remains usable without importing the scope or recorder.
+
+## Future extension path
+
+The next layers can add a stimulus-to-model interface, multiple generator
+channels and trigger semantics without changing the basic idea that the clock
+supplies timestamps and models calculate values. Current-clamp and
+voltage-clamp experiments can then connect generator output and model output
+as separate channels when the scope and recorder support multi-channel display
+in a future milestone.
