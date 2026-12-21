@@ -168,6 +168,11 @@ silently changing the active model. Applying parameters is explicit, similar
 to the signal generator's **Start / apply** behavior. The host experiment may
 record parameter changes as generic recorder events.
 
+The model's `reset()` method resets only time and voltage while keeping the
+active parameters. `resetToDefaults()` restores the draft and active
+parameters to `PASSIVE_MEMBRANE_DEFAULTS`, then resets voltage to the default
+initial voltage. The demo's **Reset membrane** button uses this full reset.
+
 ## Clamp integration
 
 ### Current clamp

@@ -59,6 +59,15 @@ export function createPassiveMembrane(options = {}) {
     };
   }
 
+  function resetState(nextTime, nextVoltage = active.initialVoltageMv) {
+    finite('timeSeconds', nextTime);
+    if (nextTime < 0) throw new RangeError('timeSeconds must not be negative');
+    finite('voltageMv', nextVoltage);
+    timeSeconds = nextTime;
+    voltageMv = nextVoltage;
+    return snapshot(0);
+  }
+
   return {
     get settings() { return copy(draft); },
     get activeSettings() { return copy(active); },
@@ -80,12 +89,13 @@ export function createPassiveMembrane(options = {}) {
     },
 
     reset({ timeSeconds: nextTime = 0, voltageMv: nextVoltage = active.initialVoltageMv } = {}) {
-      finite('timeSeconds', nextTime);
-      if (nextTime < 0) throw new RangeError('timeSeconds must not be negative');
-      finite('voltageMv', nextVoltage);
-      timeSeconds = nextTime;
-      voltageMv = nextVoltage;
-      return snapshot(0);
+      return resetState(nextTime, nextVoltage);
+    },
+
+    resetToDefaults({ timeSeconds: nextTime = 0 } = {}) {
+      draft = copy(PASSIVE_MEMBRANE_DEFAULTS);
+      active = copy(draft);
+      return resetState(nextTime);
     },
 
     // Return the constant current that will move the membrane exactly to a

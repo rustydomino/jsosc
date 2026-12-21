@@ -47,6 +47,27 @@ test('configuration changes stay pending until applied', () => {
   assert.equal(membrane.activeSettings.resistanceMOhm, 200);
 });
 
+test('resetToDefaults restores every membrane parameter and state', () => {
+  const membrane = createPassiveMembrane();
+  membrane.configure({
+    resistanceMOhm: 250,
+    capacitanceNF: 1,
+    leakReversalMv: -70,
+    initialVoltageMv: -55
+  });
+  membrane.apply();
+  membrane.step({ timeSeconds: 0.5, injectedCurrentNA: 0.2 });
+
+  const state = membrane.resetToDefaults({ timeSeconds: 0.5 });
+
+  assert.deepEqual(membrane.settings, PASSIVE_MEMBRANE_DEFAULTS);
+  assert.deepEqual(membrane.activeSettings, PASSIVE_MEMBRANE_DEFAULTS);
+  assert.equal(membrane.pending, false);
+  assert.equal(membrane.timeSeconds, 0.5);
+  assert.equal(membrane.voltageMv, PASSIVE_MEMBRANE_DEFAULTS.initialVoltageMv);
+  assert.equal(state.voltageMv, PASSIVE_MEMBRANE_DEFAULTS.initialVoltageMv);
+});
+
 test('passive membrane rejects invalid parameters and backwards time', () => {
   assert.throws(() => createPassiveMembrane({ capacitanceNF: 0 }), RangeError);
   const membrane = createPassiveMembrane();

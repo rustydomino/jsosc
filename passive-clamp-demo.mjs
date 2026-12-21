@@ -16,14 +16,11 @@ const applyMembraneButton = document.querySelector('#apply-membrane');
 const resetMembraneButton = document.querySelector('#reset-membrane');
 const startButton = document.querySelector('#start-clamp');
 const abortButton = document.querySelector('#abort-clamp');
-const tauReadout = document.querySelector('#tau-readout');
-const vmReadout = document.querySelector('#vm-readout');
-const leakReadout = document.querySelector('#leak-readout');
 const commandReadout = document.querySelector('#command-readout');
 const injectedReadout = document.querySelector('#injected-readout');
 const errorReadout = document.querySelector('#error-readout');
 
-const settings = { rate: 100, windows: [1, 2, 5, 10, 20], initialWindow: 5, mode: 'scroll' };
+const settings = { rate: 100, windows: [1, 2, 5, 10, 20], initialWindow: 5, mode: 'overwrite' };
 const membrane = createPassiveMembrane();
 const clamp = createClamp(CLAMP_DEFAULTS);
 const clock = createClock({ rate: settings.rate, initialSeconds: 0, onTick: onTick });
@@ -69,7 +66,7 @@ function configureRecorder(mode) {
       ? { command: '#c47a1b', membrane: '#5ce9bd', clampCurrent: '#c63131' }
       : { command: '#c63131', membrane: '#5ce9bd' },
     channelId: 'membrane',
-    recording: true
+    recording: false
   });
 }
 
@@ -80,15 +77,9 @@ function syncMembraneForm() {
   }
 }
 
-function renderMembraneReadouts(state = null) {
-  const settings = membrane.activeSettings;
-  tauReadout.textContent = `${(membrane.tauSeconds * 1000).toFixed(2)} ms`;
-  vmReadout.textContent = `${(state?.voltageMv ?? membrane.voltageMv).toFixed(2)} mV`;
-  const voltage = state?.voltageMv ?? membrane.voltageMv;
-  const leakCurrent = (voltage - settings.leakReversalMv) / settings.resistanceMOhm;
-  leakReadout.textContent = `${leakCurrent.toFixed(3)} nA`;
+function renderMembraneStatus() {
   membraneStatus.textContent = membrane.pending
-    ? 'Changes pending — press Apply parameters to use them.'
+    ? 'Changes pending - press Apply to use'
     : `Active RC membrane: τ ${(membrane.tauSeconds * 1000).toFixed(2)} ms.`;
 }
 
@@ -106,7 +97,7 @@ function updateMembraneDraft() {
   try {
     membrane.configure(membraneParameters());
     validMembraneDraft = true;
-    renderMembraneReadouts();
+    renderMembraneStatus();
   } catch (error) {
     validMembraneDraft = false;
     membraneStatus.textContent = error.message;
@@ -254,7 +245,7 @@ function onTick(timeSeconds) {
   recorder.addSample(timeSeconds, values);
   recordClampEvents(timeSeconds);
   panel.time = timeSeconds;
-  renderMembraneReadouts(membraneResult);
+  renderMembraneStatus();
   renderClampReadouts(clampResult);
   renderClampStatus();
 }
@@ -269,11 +260,13 @@ function applyMembraneParameters() {
     source: 'passive-membrane',
     data: membrane.activeSettings
   });
-  renderMembraneReadouts();
+  renderMembraneStatus();
 }
 
 function resetMembrane() {
-  membrane.reset({ timeSeconds: currentTime });
+  membrane.resetToDefaults({ timeSeconds: currentTime });
+  syncMembraneForm();
+  validMembraneDraft = true;
   scope.clear();
   recorder.addEvent({
     time: currentTime,
@@ -281,7 +274,7 @@ function resetMembrane() {
     label: 'Passive membrane reset',
     source: 'passive-membrane'
   });
-  renderMembraneReadouts();
+  renderMembraneStatus();
 }
 
 function applyClampFormDefaults() {
@@ -349,7 +342,7 @@ panel.addEventListener('command', ({ detail }) => {
     currentTime = 0;
     eventCursor = 0;
     clock.reset();
-    renderMembraneReadouts();
+    renderMembraneStatus();
     renderClampStatus();
   }
 });
@@ -361,7 +354,7 @@ applyClampFormDefaults();
 updateMembraneDraft();
 updateClampDraft();
 configureRecorder('current');
-renderMembraneReadouts();
+renderMembraneStatus();
 renderClampStatus();
 clock.resume();
 panel.running = true;
