@@ -9,7 +9,8 @@ scope's display mode or clearing its trace does not erase the recording.
 
 The first implementation will provide:
 
-- an unbounded in-memory recording for the current experiment;
+- a bounded in-memory recording for the current experiment, capped at ten
+  minutes of captured samples;
 - timestamped samples for one or more named channels;
 - module-defined event markers with a common generic event shape;
 - a paper-style recorder view beside the live scope, with a white background
@@ -24,7 +25,9 @@ The first implementation will provide:
 
 The recorder does not persist recordings or replay the experiment itself. It
 does not silently write files or require a server: CSV and PNG exports use the
-browser's normal download flow.
+browser's normal download flow. When the ten-minute limit is reached, the
+recorder pauses automatically and asks the student to export or clear the
+recording.
 
 ## Data contract
 

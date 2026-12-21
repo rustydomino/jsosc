@@ -7,7 +7,7 @@ import { calculateGHK, celsiusToKelvin, DEFAULT_GHK_PARAMETERS, nernstPotential 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#ghk-scope');
 const recorder = document.querySelector('#ghk-recorder');
-const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
+const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20, mode: 'overwrite' };
 const MAX_CONCENTRATION = 999;
 const PERMEABILITY_MIN = 0.001;
 const PERMEABILITY_MAX = 100;

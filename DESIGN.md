@@ -321,10 +321,10 @@ classroom-release accessibility review in [ROADMAP.md](ROADMAP.md).
 ## Current limits and next experiment
 
 The live scope buffer retains recent history only; the virtual recorder keeps
-the current recording separately in memory. The scope cannot yet display an
-earlier recorder segment directly. After a long browser suspension, the clock
-processes every missed tick. That behavior could be expensive for more complex
-models.
+the current recording separately in memory, with a ten-minute hard capture
+limit. The scope cannot yet display an earlier recorder segment directly. After
+a long browser suspension, the clock processes every missed tick. That behavior
+could be expensive for more complex models.
 
 The planned GHK browser experiment will supply voltage from the model in the
 section above. A fixed set of inputs should produce a flat trace. A step in a

@@ -1,4 +1,5 @@
 const styles = new URL('./instruments.css', import.meta.url);
+export const MAX_RECORDING_SECONDS = 10 * 60;
 
 function requireTime(time) {
   if (!Number.isFinite(time) || time < 0) throw new RangeError('Expected a nonnegative finite time');
@@ -15,8 +16,13 @@ export class RecordingSession {
   #channels = [];
   #samples = [];
   #events = [];
+  #maxSamples = Infinity;
 
-  constructor({ channels = [] } = {}) {
+  constructor({ channels = [], maxSamples = Infinity } = {}) {
+    if (maxSamples !== Infinity && (!Number.isInteger(maxSamples) || maxSamples < 1)) {
+      throw new RangeError('maxSamples must be a positive integer');
+    }
+    this.#maxSamples = maxSamples;
     this.setChannels(channels);
   }
 
@@ -34,6 +40,7 @@ export class RecordingSession {
   get samples() { return this.#samples.map(sample => ({ time: sample.time, values: { ...sample.values } })); }
   get events() { return this.#events.map(event => ({ ...event, data: { ...event.data } })); }
   get sampleCount() { return this.#samples.length; }
+  get capacityReached() { return this.#samples.length >= this.#maxSamples; }
   get startTime() { return this.#samples[0]?.time ?? 0; }
   get endTime() { return this.#samples.at(-1)?.time ?? 0; }
   get duration() { return Math.max(0, this.endTime - this.startTime); }
@@ -56,7 +63,9 @@ export class RecordingSession {
       normalized[channel.id] = value;
     }
     if (!Object.keys(normalized).length) throw new RangeError('A sample must contain a known channel value');
+    if (this.capacityReached) return false;
     this.#samples.push({ time, values: normalized });
+    return true;
   }
 
   addEvent({ time, type, label = '', source = '', data = {} }) {
@@ -112,7 +121,9 @@ export class RecordingSession {
 if (typeof HTMLElement !== 'undefined') {
   class JsoscRecorder extends HTMLElement {
     #session = new RecordingSession();
-    #recording = true;
+    #recording = false;
+    #limitReached = false;
+    #maxSamples = 1;
     #manualStart = null;
     #canvas;
     #timeline;
@@ -154,6 +165,7 @@ if (typeof HTMLElement !== 'undefined') {
       this.#timeline = root.querySelector('#timeline');
       this.#timeline.addEventListener('input', () => this.#setViewport(Number(this.#timeline.value)));
       root.querySelector('#record').addEventListener('click', () => {
+        if (this.#limitReached) return;
         if (this.#recording) {
           this.#recording = false;
           this.#manualStart = this.#liveStart();
@@ -190,13 +202,15 @@ if (typeof HTMLElement !== 'undefined') {
       });
     }
 
-    configure({ channels, rate = 100, window = 20, range = [-120, 80], channelId = channels[0]?.id }) {
-      this.#session = new RecordingSession({ channels });
+    configure({ channels, rate = 100, window = 20, range = [-120, 80], channelId = channels[0]?.id, recording = false }) {
+      this.#maxSamples = Math.max(1, Math.floor(MAX_RECORDING_SECONDS * rate));
+      this.#session = new RecordingSession({ channels, maxSamples: this.#maxSamples });
       this.#rate = rate;
       this.#window = window;
       this.#range = range;
       this.#channelId = channelId;
-      this.#recording = true;
+      this.#recording = recording;
+      this.#limitReached = false;
       this.#manualStart = null;
       this.#schedule();
     }
@@ -205,7 +219,11 @@ if (typeof HTMLElement !== 'undefined') {
 
     addSample(time, values) {
       if (!this.#recording) return;
-      this.#session.addSample(time, values);
+      const added = this.#session.addSample(time, values);
+      if (!added || this.#session.capacityReached) {
+        this.#recording = false;
+        this.#limitReached = true;
+      }
       this.#schedule();
     }
 
@@ -217,6 +235,7 @@ if (typeof HTMLElement !== 'undefined') {
 
     clear() {
       this.#session.clear();
+      this.#limitReached = false;
       this.#manualStart = null;
       this.#schedule();
     }
@@ -275,7 +294,17 @@ if (typeof HTMLElement !== 'undefined') {
       const recordButton = root.querySelector('#record');
       recordButton.classList.toggle('recording', this.#recording);
       recordButton.querySelector('span').textContent = this.#recording ? 'Pause' : 'Record';
-      recordButton.setAttribute('aria-label', this.#recording ? 'Pause recording' : 'Resume recording');
+      recordButton.disabled = this.#limitReached;
+      recordButton.setAttribute('aria-label', this.#limitReached
+        ? 'Recording limit reached'
+        : this.#recording ? 'Pause recording' : 'Resume recording');
+      const hint = root.querySelector('.recorder-hint');
+      hint.classList.toggle('limit', this.#limitReached);
+      hint.textContent = this.#limitReached
+        ? 'Recording limit reached at 10 minutes. Export or clear the recording to begin again.'
+        : this.#recording
+          ? 'Pause recording to scroll through the paper.'
+          : 'Record to capture new samples; scroll through the paper while paused.';
       const maximum = Math.max(0, this.#session.endTime - this.#window);
       this.#timeline.max = maximum;
       this.#timeline.value = this.#currentStart();

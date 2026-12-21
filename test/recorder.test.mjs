@@ -36,3 +36,12 @@ test('recording sessions reject invalid or out-of-order data', () => {
   assert.throws(() => session.addSample(2, { V: NaN }), RangeError);
   assert.throws(() => session.addEvent({ time: 2 }), RangeError);
 });
+
+test('recording sessions enforce a fixed sample limit', () => {
+  const session = new RecordingSession({ channels: [{ id: 'V', unit: 'mV' }], maxSamples: 2 });
+  assert.equal(session.addSample(0, { V: -65 }), true);
+  assert.equal(session.addSample(0.01, { V: -64 }), true);
+  assert.equal(session.capacityReached, true);
+  assert.equal(session.addSample(0.02, { V: -63 }), false);
+  assert.equal(session.sampleCount, 2);
+});
