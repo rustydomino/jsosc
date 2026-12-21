@@ -263,8 +263,10 @@ The first version is complete when:
 
 The browser demonstration currently covers the static page, shared-clock
 sampling, baseline and pulse display, config-driven controls, pending edits,
-user-triggered starts and aborts. Automated generator-specific tests and
-recorder event forwarding remain to be added.
+user-triggered starts and aborts. `test/generator.test.mjs` covers the
+waveform registry, pulse boundaries, train timing, pending edits, abort/reset,
+disabled output and invalid settings. Recorder event forwarding remains to be
+added.
 
 ## Future extension path
 
