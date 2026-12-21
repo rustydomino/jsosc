@@ -94,7 +94,9 @@ generator is idle.
 
 ### Waveform modules
 
-The generator is a protocol runner with a pluggable waveform implementation.
+There is no server-side backend in jsosc yet; the generator model is the
+browser-side domain layer. It is a protocol runner with a pluggable waveform
+implementation.
 The generator owns the lifecycle, timestamps, active-protocol snapshots and
 output metadata. A waveform module owns only the shape calculation and its
 shape-specific validation:
@@ -117,6 +119,24 @@ export const rampWaveform = {
   }
 };
 ```
+
+The modules are collected in a small static registry because jsosc runs as a
+no-build browser application:
+
+```js
+export const waveforms = new Map([
+  ['pulse', pulseWaveform],
+  ['train', trainWaveform],
+  ['ramp', rampWaveform]
+]);
+```
+
+Adding a waveform means creating its module, registering its ID, adding that ID
+to an experiment's allowed-waveform configuration and adding isolated tests
+for its calculations. The existing generator lifecycle, clock, scope and
+recorder interfaces remain unchanged. Dynamic module loading is unnecessary
+for the small static application and can be revisited if the registry grows
+substantially.
 
 The current rectangular pulse and pulse-train calculations are the first
 waveform implementation to extract behind this boundary. Future modules can
