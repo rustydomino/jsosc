@@ -92,6 +92,55 @@ the generator idle, so a stimulus is never fired without an explicit Start /
 apply action. The clock can continue sampling baseline values while the
 generator is idle.
 
+### Waveform modules
+
+The generator is a protocol runner with a pluggable waveform implementation.
+The generator owns the lifecycle, timestamps, active-protocol snapshots and
+output metadata. A waveform module owns only the shape calculation and its
+shape-specific validation:
+
+```text
+clock → signal generator lifecycle → selected waveform → numeric output
+```
+
+Each waveform module follows the same small contract:
+
+```js
+export const rampWaveform = {
+  id: 'ramp',
+  label: 'Ramp',
+  valueAt(elapsedSeconds, parameters) {
+    // Return the output at local time since Start / apply.
+  },
+  validate(parameters) {
+    // Check ramp-specific settings.
+  }
+};
+```
+
+The current rectangular pulse and pulse-train calculations are the first
+waveform implementation to extract behind this boundary. Future modules can
+add ramps, sine waves, alpha or exponential pulses, biphasic pulses and other
+shapes without duplicating the generator lifecycle. The generator calls the
+selected waveform with local time (`experimentTime - runStartTime`), so each
+new run starts its waveform from a predictable origin.
+
+Experiments choose which waveform modules to expose through configuration. A
+student-facing experiment does not need to present every available shape:
+
+```js
+{
+  output: { quantity: 'current', unit: 'nA' },
+  waveforms: ['pulse', 'train', 'ramp']
+}
+```
+
+Named experiment variants should be configuration presets, such as an
+injected-current or voltage-command setup, rather than copied or forked
+generator implementations. This keeps one lifecycle implementation reusable
+while letting each experiment present only the controls that make sense for
+its teaching task.
+
 ## Parameters and units
 
 The first UI should expose clearly labeled numeric controls for:
