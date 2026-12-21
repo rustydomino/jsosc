@@ -65,6 +65,51 @@ export function createGenerator(options = {}) {
       state = 'idle';
     },
 
+    // Return semantic pulse-boundary events in the inclusive time interval.
+    // The host keeps its own cursor so a paused recorder can skip events while
+    // the generator and experiment clock continue.
+    eventsBetween(start, end) {
+      time(start);
+      time(end);
+      if (end < start || !active || state === 'idle' || !active.enabled) return [];
+      const count = active.waveform === 'train' ? active.repeats : 1;
+      const spacing = active.waveform === 'train' ? active.period : 0;
+      const events = [];
+      const data = repeatIndex => ({
+        waveform: active.waveform,
+        baseline: active.baseline,
+        amplitude: active.amplitude,
+        onset: active.onset,
+        duration: active.duration,
+        period: active.period,
+        repeats: active.repeats,
+        repeatIndex
+      });
+      for (let index = 0; index < count; index++) {
+        const pulseStart = startedAt + active.onset + index * spacing;
+        const pulseEnd = pulseStart + active.duration;
+        if (pulseStart >= start && pulseStart <= end) {
+          events.push({
+            time: pulseStart,
+            type: index === 0 ? 'stimulus-start' : 'stimulus-repeat',
+            label: index === 0 ? 'Stimulus started' : `Stimulus repeat ${index + 1}`,
+            source: 'signal-generator',
+            data: data(index + 1)
+          });
+        }
+        if (pulseEnd >= start && pulseEnd <= end) {
+          events.push({
+            time: pulseEnd,
+            type: 'stimulus-end',
+            label: 'Stimulus ended',
+            source: 'signal-generator',
+            data: data(index + 1)
+          });
+        }
+      }
+      return events;
+    },
+
     valueAt(t) {
       time(t);
       const p = active;

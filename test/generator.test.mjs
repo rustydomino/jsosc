@@ -39,6 +39,66 @@ test('a pulse train repeats at its period and then completes', () => {
   assert.equal(generator.state, 'complete');
 });
 
+test('pulse boundaries produce recorder-ready semantic events', () => {
+  const generator = createGenerator({
+    waveform: 'train', baseline: 0, amplitude: 4, onset: 1,
+    duration: 0.25, period: 1, repeats: 2
+  });
+  generator.start(10);
+
+  assert.deepEqual(generator.eventsBetween(10, 12.25), [
+    {
+      time: 11,
+      type: 'stimulus-start',
+      label: 'Stimulus started',
+      source: 'signal-generator',
+      data: {
+        waveform: 'train', baseline: 0, amplitude: 4, onset: 1,
+        duration: 0.25, period: 1, repeats: 2, repeatIndex: 1
+      }
+    },
+    {
+      time: 11.25,
+      type: 'stimulus-end',
+      label: 'Stimulus ended',
+      source: 'signal-generator',
+      data: {
+        waveform: 'train', baseline: 0, amplitude: 4, onset: 1,
+        duration: 0.25, period: 1, repeats: 2, repeatIndex: 1
+      }
+    },
+    {
+      time: 12,
+      type: 'stimulus-repeat',
+      label: 'Stimulus repeat 2',
+      source: 'signal-generator',
+      data: {
+        waveform: 'train', baseline: 0, amplitude: 4, onset: 1,
+        duration: 0.25, period: 1, repeats: 2, repeatIndex: 2
+      }
+    },
+    {
+      time: 12.25,
+      type: 'stimulus-end',
+      label: 'Stimulus ended',
+      source: 'signal-generator',
+      data: {
+        waveform: 'train', baseline: 0, amplitude: 4, onset: 1,
+        duration: 0.25, period: 1, repeats: 2, repeatIndex: 2
+      }
+    }
+  ]);
+});
+
+test('aborted protocols stop producing future waveform events', () => {
+  const generator = createGenerator({
+    waveform: 'pulse', baseline: 0, amplitude: 1, onset: 1, duration: 2
+  });
+  generator.start(0);
+  generator.abort(1.5);
+  assert.deepEqual(generator.eventsBetween(0, 10), []);
+});
+
 test('editing repeats does not extend an active completed train', () => {
   const generator = createGenerator({
     waveform: 'train', baseline: 0, amplitude: 1, onset: 0,

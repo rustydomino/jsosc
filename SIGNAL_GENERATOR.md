@@ -23,7 +23,7 @@ The first implementation will support:
 - pulse amplitude, onset, duration, period and repeat-count controls;
 - user-triggered Start / apply and Abort stimulus controls;
 - live display of the generated signal on one existing `jsosc-scope`;
-- recorder event forwarding remains a follow-up integration.
+- recorder samples and semantic stimulus events on a separate recording track.
 
 The initial demonstration may use a signal-generator output directly as the
 scope trace. Later experiments can place a physiological model between the
@@ -206,6 +206,7 @@ responsible for forwarding them to `jsosc-recorder`:
 - `stimulus-start` when a pulse begins;
 - `stimulus-end` when a pulse ends;
 - `stimulus-repeat` for later pulse starts, if a pulse train is active.
+- `stimulus-abort` when the active protocol is stopped before its scheduled end.
 
 Each event should include the experiment timestamp and enough data to identify
 the protocol, such as waveform, amplitude, duration and repeat index. Event
@@ -265,8 +266,9 @@ The browser demonstration currently covers the static page, shared-clock
 sampling, baseline and pulse display, config-driven controls, pending edits,
 user-triggered starts and aborts. `test/generator.test.mjs` covers the
 waveform registry, pulse boundaries, train timing, pending edits, abort/reset,
-disabled output and invalid settings. Recorder event forwarding remains to be
-added.
+disabled output and invalid settings. The signal-generator demo forwards the
+generated channel samples and semantic events to `jsosc-recorder`; recorder
+event integration tests remain a future refinement.
 
 ## Future extension path
 

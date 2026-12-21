@@ -1,5 +1,6 @@
 import './controls.mjs';
 import './scope.mjs';
+import './recorder.mjs';
 import { createClock } from './clock.mjs';
 import { createGenerator } from './generator.mjs';
 import { signalGeneratorConfig as config } from './signal-generator-config.mjs';
@@ -7,6 +8,7 @@ import { waveforms } from './waveforms/index.mjs';
 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#stimulus');
+const recorder = document.querySelector('#stimulus-recorder');
 const status = document.querySelector('#generator-status');
 const form = document.querySelector('#generator-form');
 const startButton = document.querySelector('#start-stimulus');
@@ -14,8 +16,16 @@ const abortButton = document.querySelector('#abort-stimulus');
 const settings = { rate: 100, windows: [2, 5, 10, 20, 60], initialWindow: 20 };
 panel.configure(settings);
 scope.configure({ ...settings, name: config.output.label, color: '#5ce9bd', unit: config.output.unit, ranges: [[-100, 100], [-50, 50], [0, 100]], initialRange: 1 });
+recorder.configure({
+  channels: [{ id: 'stimulus', label: config.output.label, unit: config.output.unit }],
+  rate: settings.rate,
+  window: settings.initialWindow,
+  range: [-100, 100],
+  channelId: 'stimulus'
+});
 const generator = createGenerator(config.defaults);
 let currentTime = 0;
+let eventCursor = 0;
 let validDraft = true;
 
 function applyConfigToForm() {
@@ -52,6 +62,34 @@ function renderStatus(message) {
   abortButton.disabled = generator.state !== 'running';
 }
 
+function advanceEventCursor(time) {
+  return time + 8 * Number.EPSILON * Math.max(1, Math.abs(time));
+}
+
+function recordGeneratorEvents(time) {
+  for (const event of generator.eventsBetween(eventCursor, time)) recorder.addEvent(event);
+  eventCursor = advanceEventCursor(time);
+}
+
+function recordAbort(time) {
+  const parameters = generator.activeSettings;
+  recorder.addEvent({
+    time,
+    type: 'stimulus-abort',
+    label: 'Stimulus aborted',
+    source: 'signal-generator',
+    data: {
+      waveform: parameters?.waveform,
+      baseline: parameters?.baseline,
+      amplitude: parameters?.amplitude,
+      onset: parameters?.onset,
+      duration: parameters?.duration,
+      period: parameters?.period,
+      repeats: parameters?.repeats
+    }
+  });
+}
+
 function updateDraft() {
   form.classList.toggle('train-mode', form.elements.waveform.value === 'train');
   try {
@@ -71,17 +109,27 @@ updateDraft();
 
 const clock = createClock({ rate: settings.rate, initialSeconds: settings.initialWindow, onTick(t) {
   currentTime = t;
-  scope.addSample(t, generator.valueAt(t));
+  const value = generator.valueAt(t);
+  scope.addSample(t, value);
+  recorder.addSample(t, { stimulus: value });
+  recordGeneratorEvents(t);
   panel.time = t;
   renderStatus();
 } });
 
 startButton.addEventListener('click', () => {
   if (!validDraft) return;
+  const wasRunning = generator.running;
+  recordGeneratorEvents(currentTime);
+  if (wasRunning) recordAbort(currentTime);
   generator.start(currentTime);
+  eventCursor = currentTime;
+  recordGeneratorEvents(currentTime);
   renderStatus();
 });
 abortButton.addEventListener('click', () => {
+  recordGeneratorEvents(currentTime);
+  recordAbort(currentTime);
   generator.abort(currentTime);
   renderStatus();
 });
@@ -91,8 +139,10 @@ panel.addEventListener('command', ({ detail }) => {
   else {
     scope.clear();
     if (detail === 'reset') {
+      recorder.clear();
       generator.reset(0);
       currentTime = 0;
+      eventCursor = 0;
       clock.reset();
       renderStatus();
     }
