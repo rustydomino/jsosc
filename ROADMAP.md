@@ -116,7 +116,7 @@ future experiment modules may define their own setup-saving needs.
 ## v0.6 — Virtual laboratory instruments
 
 - [x] Build a stimulus generator with configurable pulse protocols.
-- [ ] Separate waveform implementations behind a shared generator module
+- [x] Separate waveform implementations behind a shared generator module
   contract and static registry.
 - [ ] Support single-sweep and triggered acquisition.
 - [ ] Overlay recordings to compare experimental conditions.

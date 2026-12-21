@@ -7,6 +7,7 @@ export const signalGeneratorConfig = Object.freeze({
     quantity: 'voltage',
     unit: 'mV'
   }),
+  waveforms: Object.freeze(['pulse', 'train']),
   defaults: Object.freeze({
     waveform: 'pulse',
     baseline: 0,

@@ -3,6 +3,7 @@ import './scope.mjs';
 import { createClock } from './clock.mjs';
 import { createGenerator } from './generator.mjs';
 import { signalGeneratorConfig as config } from './signal-generator-config.mjs';
+import { waveforms } from './waveforms/index.mjs';
 
 const panel = document.querySelector('jsosc-controls');
 const scope = document.querySelector('#stimulus');
@@ -18,6 +19,12 @@ let currentTime = 0;
 let validDraft = true;
 
 function applyConfigToForm() {
+  const waveformControl = form.elements.waveform;
+  waveformControl.replaceChildren(...config.waveforms.map(id => {
+    const waveform = waveforms.get(id);
+    if (!waveform) throw new RangeError(`Unknown waveform in experiment config: ${id}`);
+    return new Option(waveform.label, waveform.id);
+  }));
   for (const [name, value] of Object.entries(config.defaults)) {
     const control = form.elements[name];
     if (control) control.value = value;

@@ -1,6 +1,8 @@
-// Deterministic rectangular stimulus independent of UI and rendering.
-// A run snapshots the draft settings so editing a protocol cannot change a
-// pulse train that is already in progress.
+// Deterministic stimulus protocol runner independent of UI and rendering.
+// A run snapshots the draft settings so editing a protocol cannot change an
+// active waveform.
+import { waveforms } from './waveforms/index.mjs';
+
 export function createGenerator(options = {}) {
   let draft = validate({
     waveform: 'pulse', baseline: 0, amplitude: 10, onset: 1,
@@ -70,29 +72,18 @@ export function createGenerator(options = {}) {
       if (!p.enabled) return p.baseline;
 
       const elapsed = t - startedAt;
-      const count = p.waveform === 'train' ? p.repeats : 1;
-      const spacing = p.waveform === 'train' ? p.period : 0;
-      const finish = p.onset + (count - 1) * spacing + p.duration;
-      if (elapsed >= finish) state = 'complete';
-      if (elapsed < p.onset || state === 'complete') return p.baseline;
-
-      const index = p.waveform === 'train' ? Math.floor((elapsed - p.onset) / p.period) : 0;
-      const pulseStart = p.onset + index * spacing;
-      return elapsed < pulseStart + p.duration ? p.baseline + p.amplitude : p.baseline;
+      const waveform = waveforms.get(p.waveform);
+      if (elapsed >= waveform.endAt(p)) state = 'complete';
+      if (state === 'complete') return p.baseline;
+      return waveform.valueAt(elapsed, p);
     }
   };
 }
 
 function validate(p) {
-  if (!['pulse', 'train'].includes(p.waveform) || typeof p.enabled !== 'boolean' ||
-      !['baseline', 'amplitude', 'onset', 'duration', 'period', 'repeats']
-        .every(key => Number.isFinite(p[key]))) {
-    throw new RangeError('Enter finite generator settings');
+  if (typeof p.waveform !== 'string' || !waveforms.has(p.waveform) || typeof p.enabled !== 'boolean') {
+    throw new RangeError('Choose a supported waveform and enter valid generator settings');
   }
-  if (p.onset < 0 || p.duration <= 0 || p.period <= 0 ||
-      (p.waveform === 'train' && p.period <= p.duration) ||
-      !Number.isInteger(p.repeats) || p.repeats < 1) {
-    throw new RangeError('Onset must be nonnegative; duration and period must be positive; train period must exceed duration; repeats must be a positive whole number');
-  }
+  waveforms.get(p.waveform).validate(p);
   return p;
 }

@@ -138,12 +138,13 @@ recorder interfaces remain unchanged. Dynamic module loading is unnecessary
 for the small static application and can be revisited if the registry grows
 substantially.
 
-The current rectangular pulse and pulse-train calculations are the first
-waveform implementation to extract behind this boundary. Future modules can
-add ramps, sine waves, alpha or exponential pulses, biphasic pulses and other
-shapes without duplicating the generator lifecycle. The generator calls the
-selected waveform with local time (`experimentTime - runStartTime`), so each
-new run starts its waveform from a predictable origin.
+The current rectangular pulse and pulse-train calculations now live in
+`waveforms/pulse.mjs` and `waveforms/train.mjs` behind this boundary. Future
+modules can add ramps, sine waves, alpha or exponential pulses, biphasic
+pulses and other shapes without duplicating the generator lifecycle. The
+generator calls the selected waveform with local time
+(`experimentTime - runStartTime`), so each new run starts its waveform from a
+predictable origin.
 
 Experiments choose which waveform modules to expose through configuration. A
 student-facing experiment does not need to present every available shape:
